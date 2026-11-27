@@ -31,6 +31,7 @@ services:
       POSTGRES_USER: aihot
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aihot}
       POSTGRES_DB: aihot
+    ports: ["5432:5432"]
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:

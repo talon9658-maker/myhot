@@ -75,7 +75,7 @@ test('a page link that ran into the text after it goes to the page it meant, spe
     ['/agent%5D(https:/example.org/agent', '/agent'],
     ['/daily%EF%BC%9A', '/daily'],
     ['/items/e80fmjdp23n217sd6e7ky52om%EF%BC%8C', '/items/e80fmjdp23n217sd6e7ky52om'],
-    ['/topics/agent%E3%80%8B', '/topics/agent'],
+    ['/topics/slots%E3%80%8B', '/topics/slots'],
     // What is kept keeps its escapes: letters of another script, and separators that would otherwise split the URL.
     ['/topics/%E6%99%BA%E8%83%BD%E4%BD%93%E3%80%82', '/topics/%E6%99%BA%E8%83%BD%E4%BD%93'], // 智能体。
     ['/agent%E7%A0%94%E7%A9%B6%E4%B8%8B%E3%80%82', '/agent%E7%A0%94%E7%A9%B6%E4%B8%8B'], // agent研究下。
@@ -91,7 +91,7 @@ test('a page link that ran into the text after it goes to the page it meant, spe
 
 test('real pages, their data, slugs in other scripts and aliases with their own rule are not cut', () => {
   for (const path of ['/', '//', '/agent', '/all.data', '/daily/2026-11-09', '/weekly/2026-W45', '/items/e80fmjdp23n217sd6e7ky52om',
-    '/story/d01448e7-e6ef-4224-9e13-5f4b350dd6ed', '/topics/agent/page/2', '/topics/%E6%99%BA%E8%83%BD%E4%BD%93',
+    '/story/d01448e7-e6ef-4224-9e13-5f4b350dd6ed', '/topics/slots/page/2', '/topics/%E6%99%BA%E8%83%BD%E4%BD%93',
     // Text run on without punctuation is not guessed at: it may be a slug.
     '/agent%E7%A0%94%E7%A9%B6%E4%B8%8B']) {
     assert.equal(resolveRedirect(path, ''), null, path);
@@ -118,7 +118,7 @@ test('api paths answer as they are', () => {
 });
 
 test('ordinary first topic page keeps its permanent redirect', async () => {
-  const response = await fetch(`${web.origin}/topics/openai/page/1`, { redirect: 'manual' });
+  const response = await fetch(`${web.origin}/topics/evolution/page/1`, { redirect: 'manual' });
   assert.equal(response.status, 308);
-  assert.equal(response.headers.get('location'), '/topics/openai');
+  assert.equal(response.headers.get('location'), '/topics/evolution');
 });

@@ -18,17 +18,17 @@ test("article extraction preserves lazy video resources and makes playback manua
   const body = readable(`<html><head><title>Article</title></head><body><article><h1>Article</h1><p>${prose}</p>${video}<p>${prose}</p></article></body></html>`, base);
   assert.ok(body);
   const $ = cheerio.load(body.html);
-  assert.equal($("video").attr("src"), "https://publisher.example/clip.mp4?token=example&quality=high");
-  assert.equal($("video").attr("poster"), "https://publisher.example/cover.jpg?token=poster&frame=1");
-  assert.equal($("video").attr("width"), "1280");
-  assert.equal($("video").attr("height"), "720");
-  assert.ok($("video").is("[controls][playsinline]"));
-  assert.equal($("video").attr("preload"), "none");
+  assert.equal($("live").attr("src"), "https://publisher.example/clip.mp4?token=example&quality=high");
+  assert.equal($("live").attr("poster"), "https://publisher.example/cover.jpg?token=poster&frame=1");
+  assert.equal($("live").attr("width"), "1280");
+  assert.equal($("live").attr("height"), "720");
+  assert.ok($("live").is("[controls][playsinline]"));
+  assert.equal($("live").attr("preload"), "none");
   assert.doesNotMatch(body.html, /data-src|data-poster|autoplay|\bloop=/);
   assert.equal(sanitizeBody(body.html, base), body.html, "translation and export can clean the body again");
   const native = cheerio.load(sanitizeBody('<video src="/native.mp4" data-src="/other.mp4" poster="/native.jpg" data-poster="/other.jpg"></video>', base));
-  assert.equal(native("video").attr("src"), "https://publisher.example/native.mp4");
-  assert.equal(native("video").attr("poster"), "https://publisher.example/native.jpg");
+  assert.equal(native("live").attr("src"), "https://publisher.example/native.mp4");
+  assert.equal(native("live").attr("poster"), "https://publisher.example/native.jpg");
 });
 
 test("video source candidates retain order, types and lazy URLs without opening picture sources", () => {
@@ -40,7 +40,7 @@ test("video source candidates retain order, types and lazy URLs without opening 
   ]);
   assert.equal($("source").length, 2);
   assert.equal($("picture img").attr("src"), "https://publisher.example/image.png");
-  assert.ok($("video").is("[controls]"));
+  assert.ok($("live").is("[controls]"));
   assert.doesNotMatch(html, /srcset|orphan|javascript:/);
   const nested = cheerio.load(sanitizeBody('<video><custom><source src="/nested.mp4"></custom><source src="/direct.mp4"></video>', base));
   assert.deepEqual(nested("source").map((_, el) => nested(el).attr("src")).get(), ["https://publisher.example/direct.mp4"], "unwrapping unknown tags cannot promote a fallback source into a media candidate");
@@ -53,8 +53,8 @@ test("unsafe media cannot survive normalization and empty players keep only safe
   assert.equal($("a").text(), "Watch elsewhere");
   assert.doesNotMatch(html, /javascript:|data:|onclick|alert\(/);
   const poster = cheerio.load(sanitizeBody('<video poster="/cover.jpg" controls preload="auto"></video>', base));
-  assert.equal(poster("video").attr("poster"), "https://publisher.example/cover.jpg");
-  assert.equal(poster("video").attr("controls"), undefined);
+  assert.equal(poster("live").attr("poster"), "https://publisher.example/cover.jpg");
+  assert.equal(poster("live").attr("controls"), undefined);
   for (const [input, expected] of [
     ['<p>before<video></video>after</p>', 'before after'],
     ['<p>before<video>fallback</video>after</p>', 'before fallback after'],
@@ -76,9 +76,9 @@ test("a rejected poster never leaves an empty web or RSS player or hides its fal
     assert.doesNotMatch(fallback, /<video|poster=/);
     assert.match(fallback, /<a href="https:\/\/example.org\/watch">Watch elsewhere<\/a>/);
     const playable = cheerio.load(proxyBodyImages(`<video src="https://example.org/clip.mp4" ${rejected}></video>`, absolute));
-    assert.equal(playable("video").attr("src"), "https://example.org/clip.mp4");
-    assert.equal(playable("video").attr("poster"), undefined);
-    assert.ok(playable("video").is("[controls]"));
+    assert.equal(playable("live").attr("src"), "https://example.org/clip.mp4");
+    assert.equal(playable("live").attr("poster"), undefined);
+    assert.ok(playable("live").is("[controls]"));
     for (const content of ["", "fallback", '<a href="https://example.org/watch">fallback</a>']) {
       const inline = proxyBodyImages(`<p>before<video ${rejected}>${content}</video>after</p>`, absolute);
       assert.equal(stripTags(inline), content ? "before fallback after" : "before after");
@@ -93,22 +93,22 @@ test("translation, Markdown and public image outputs retain cleaned video candid
     ["https://publisher.example/clip.webm?token=webm&quality=high", "video/webm"],
     ["https://publisher.example/clip.mp4?token=mp4&quality=high", "video/mp4"],
   ];
-  const sources = ($: cheerio.CheerioAPI) => $("video").eq(1).children("source").toArray().map((el) => [$(el).attr("src"), $(el).attr("type")]);
+  const sources = ($: cheerio.CheerioAPI) => $("live").eq(1).children("source").toArray().map((el) => [$(el).attr("src"), $(el).attr("type")]);
   const protectedBody = shield(html);
   assert.equal(sanitizeBody(unshield(protectedBody.html, protectedBody)!, base), html);
   const markdown = bodyToMarkdown(html, base);
   const restored = cheerio.load(markdownBody(markdown, base));
-  assert.equal(restored("video").length, 2);
-  assert.equal(restored("video").first().attr("src"), "https://publisher.example/clip.mp4?token=example&quality=high");
-  assert.equal(restored("video").first().attr("poster"), "https://publisher.example/cover.jpg?token=poster&frame=1");
+  assert.equal(restored("live").length, 2);
+  assert.equal(restored("live").first().attr("src"), "https://publisher.example/clip.mp4?token=example&quality=high");
+  assert.equal(restored("live").first().attr("poster"), "https://publisher.example/cover.jpg?token=poster&frame=1");
   assert.deepEqual(sources(restored), expectedSources);
   for (const absolute of [false, true]) {
     const output = cheerio.load(proxyBodyImages(html, absolute));
-    assert.equal(output("video").length, 2);
+    assert.equal(output("live").length, 2);
     assert.deepEqual(sources(output), expectedSources);
-    assert.equal(output("video").first().attr("src"), "https://publisher.example/clip.mp4?token=example&quality=high");
-    assert.match(output("video").first().attr("poster")!, /\/api\/img-proxy\?/);
-    assert.equal(new URL(output("video").first().attr("poster")!, base).searchParams.get("u"), "https://publisher.example/cover.jpg?token=poster&frame=1");
-    assert.equal(output("video").first().attr("preload"), "none");
+    assert.equal(output("live").first().attr("src"), "https://publisher.example/clip.mp4?token=example&quality=high");
+    assert.match(output("live").first().attr("poster")!, /\/api\/img-proxy\?/);
+    assert.equal(new URL(output("live").first().attr("poster")!, base).searchParams.get("u"), "https://publisher.example/cover.jpg?token=poster&frame=1");
+    assert.equal(output("live").first().attr("preload"), "none");
   }
 });

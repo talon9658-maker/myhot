@@ -62,7 +62,7 @@ async function fixture(options: {
     bodyText: options.bodyStatus === "none" ? null : main, bodyHtml: options.bodyStatus === "none" ? null : `<p>${main}</p>`,
     bodyStatus: options.bodyStatus ?? "ok", xPost, via: "fetch", publishedAt: minuteAgo, discoveredAt: minuteAgo });
   await sql`INSERT INTO analyses (article_id, input_revision, origin, relevance, category, title_zh, summary_zh, reason_zh, tags, score, selected)
-    VALUES (${id}, 1, 'rule', 'pass', 'ai-models', ${`标题-${key}`}, ${summary}, '推荐理由', ${[T, key]}, 90, true)`;
+    VALUES (${id}, 1, 'rule', 'pass', 'new-releases', ${`标题-${key}`}, ${summary}, '推荐理由', ${[T, key]}, 90, true)`;
   if (options.translation !== "missing") {
     await sql`INSERT INTO translations (article_id, revision, body_text, body_html, origin)
       VALUES (${id}, ${options.translation === "stale" ? 0 : 1}, ${zh}, ${`<p>${zh}</p>`}, 'source')`;
@@ -210,7 +210,7 @@ for (const kind of ["x_search", "rss"] as const) {
           assert.ok(normal.x.media[0].url.includes(f.media));
           assert.ok(normal.x.media[0].srcSet.includes(f.media));
           assert.ok(normal.x.media[1].poster.includes(f.media));
-          assert.equal(normal.x.media[1].kind, "video");
+          assert.equal(normal.x.media[1].kind, "live");
         }
         const md = (await get(`/items/${f.id}/markdown`, 200, /text\/markdown/)).body;
         for (const marker of kind === "x_search" ? [f.main, f.zh, f.quoted, f.quotedZh] : [f.main, f.zh]) assert.ok(md.includes(marker));

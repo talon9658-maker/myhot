@@ -2,301 +2,209 @@
   "groups": [
     {
       "key": "company",
-      "name": "公司与模型",
-      "blurb": "追踪重点公司的模型发布、产品变化与动向"
+      "name": "厂商与机构",
+      "blurb": "追踪重点厂商的新游发布、平台工具与经营动向"
     },
     {
       "key": "field",
-      "name": "技术方向",
-      "blurb": "按技术方向深挖：Agent、多模态、具身智能……"
+      "name": "游戏方向",
+      "blurb": "按游戏方向深挖：slot 机制、live 游戏、RTP、锦标赛、监管与亚洲市场……"
     },
     {
       "key": "genre",
       "name": "内容类型",
-      "blurb": "按内容形式看：新模型、论文、教程、观点……"
+      "blurb": "按内容形式看：新游发布、功能更新、评测、策略、观点……"
     }
   ],
   "topics": [
     {
-      "slug": "openai",
-      "name": "OpenAI / ChatGPT",
+      "slug": "evolution",
+      "name": "Evolution",
       "group": "company",
-      "entityId": "openai",
-      "definition": "GPT 系列模型、ChatGPT、Sora 的最新动作，以及 OpenAI 的战略与人事变化。"
+      "entityId": "evolution",
+      "definition": "Evolution 的 live 游戏与 slot 新品、平台工具，以及公司经营与财报动向。"
     },
     {
-      "slug": "anthropic",
-      "name": "Anthropic / Claude",
+      "slug": "pragmatic",
+      "name": "Pragmatic Play",
       "group": "company",
-      "entityId": "anthropic",
-      "definition": "Claude 模型和 Claude Code 的更新，以及 Anthropic 在安全研究与商业上的动向。"
+      "entityId": "pragmatic",
+      "definition": "Pragmatic Play 的新 slot 与 live 游戏发布、功能平台更新，以及公司合作与经营新闻。"
     },
     {
-      "slug": "google",
-      "name": "Google / Gemini",
+      "slug": "playtech",
+      "name": "Playtech",
       "group": "company",
-      "entityId": "google",
-      "aliases": [
-        "DeepMind"
-      ],
-      "definition": "Gemini、Veo 等模型进展，DeepMind 前沿研究，以及 Google 各条产品线的 AI 更新。"
+      "entityId": "playtech",
+      "definition": "Playtech 的新游、平台与 B2B 工具进展，以及公司层面的重大消息。"
     },
     {
-      "slug": "deepseek",
-      "name": "DeepSeek",
+      "slug": "netent",
+      "name": "NetEnt",
       "group": "company",
-      "entityId": "deepseek",
-      "definition": "深度求索的新模型、开源权重、技术报告，以及 API 价格与服务动态。"
+      "entityId": "netent",
+      "definition": "NetEnt 的新 slot、jackpot 网络与 live 游戏进展，以及公司动态。"
     },
     {
-      "slug": "qwen",
-      "name": "千问 Qwen",
+      "slug": "igt",
+      "name": "IGT",
       "group": "company",
-      "entityId": "qwen",
-      "definition": "阿里千问 Qwen 从旗舰到端侧小模型的各代发布与开源动态。"
+      "entityId": "igt",
+      "definition": "IGT 的线上与线下产品进展、平台工具，以及公司经营动态。"
     },
     {
-      "slug": "kimi",
-      "name": "月之暗面 / Kimi",
+      "slug": "sbtech",
+      "name": "SBTech",
       "group": "company",
-      "entityId": "kimi",
-      "aliases": ["Kimi / 月之暗面"],
-      "definition": "月之暗面的 Kimi 产品迭代、K 系列开源模型与长文本能力进展。"
+      "entityId": "sbtech",
+      "definition": "SBTech 在东南亚与亚洲市场的平台、游戏与合规动向。"
     },
     {
-      "slug": "minimax",
-      "name": "MiniMax",
+      "slug": "btg",
+      "name": "Big Time Gaming",
       "group": "company",
-      "entityId": "minimax",
-      "definition": "MiniMax 的 M 系列模型、语音和音视频生成能力，以及开源与商业化动作。"
+      "entityId": "btg",
+      "definition": "Big Time Gaming 的 Megaways 系列新品与公司动向。"
     },
     {
-      "slug": "zhipu",
-      "name": "智谱 GLM",
+      "slug": "nolimit",
+      "name": "NoLimit City",
       "group": "company",
-      "entityId": "zhipu",
-      "definition": "智谱 GLM 系列的新模型与开源发布，重点看编程、推理和商业化进展。"
+      "entityId": "nolimit",
+      "definition": "NoLimit City 的高波动 slot 新品与公司动态。"
     },
     {
-      "slug": "xai",
-      "name": "xAI / Grok",
+      "slug": "relax",
+      "name": "Relax Gaming",
       "group": "company",
-      "entityId": "xai",
-      "definition": "马斯克旗下 xAI 的 Grok 模型迭代、算力集群建设，以及与 X 平台的整合。"
+      "entityId": "relax",
+      "definition": "Relax Gaming 的新 slot、live 游戏与 jackpots 网络动态。"
     },
     {
-      "slug": "meta",
-      "name": "Meta / Llama",
-      "group": "company",
-      "entityId": "meta",
-      "definition": "Meta 推出的 Llama、Muse 等模型，以及超级智能实验室和 Meta AI 产品动向。"
-    },
-    {
-      "slug": "microsoft",
-      "name": "Microsoft / Copilot",
-      "group": "company",
-      "entityId": "microsoft",
-      "definition": "微软 Copilot 全线产品、Azure AI 云服务，以及与 OpenAI 合作的最新动向。"
-    },
-    {
-      "slug": "nvidia",
-      "name": "NVIDIA 英伟达",
-      "group": "company",
-      "entityId": "nvidia",
-      "definition": "英伟达的新一代 GPU、CUDA 软件生态、机器人平台，以及 AI 算力供需变化。"
-    },
-    {
-      "slug": "hugging-face",
-      "name": "Hugging Face",
-      "group": "company",
-      "entityId": "hugging-face",
-      "definition": "Hugging Face 社区里最受关注的开源模型、数据集、工具和榜单变化。"
-    },
-    {
-      "slug": "cursor",
-      "name": "Cursor",
-      "group": "company",
-      "entityId": "cursor",
-      "definition": "Cursor 编辑器与编程 Agent 的功能迭代、自研模型和订阅定价变化。"
-    },
-    {
-      "slug": "openrouter",
-      "name": "OpenRouter",
-      "group": "company",
-      "entityId": "openrouter",
-      "definition": "OpenRouter 上的热门新模型、接口价格变化与开发者真实调用排行。"
-    },
-    {
-      "slug": "agent",
-      "name": "Agent 智能体",
+      "slug": "slots",
+      "name": "老虎机机制",
       "group": "field",
       "tags": [
-        "Agent"
+        "slot 机制"
       ],
-      "definition": "能自己拆任务、调工具、把活干完的智能体，涵盖 Claude Code、Manus 等产品、框架与评测。"
+      "definition": "slot 的游戏机制与玩法创新：Megaways、聚变、bonus 购买、级联等机制的新品与解析。"
     },
     {
-      "slug": "coding",
-      "name": "AI 编码",
+      "slug": "live",
+      "name": "Live 游戏",
       "group": "field",
       "tags": [
-        "编码"
+        "live 游戏"
       ],
-      "definition": "AI 编程助手、Vibe Coding 实践、代码模型评测，以及软件开发方式的变化。"
+      "definition": "真人荷官的 live 赌场与 live slot：百人群游戏、新品上线、平台工具与体验变化。"
     },
     {
-      "slug": "reasoning",
-      "name": "推理能力",
+      "slug": "rtp",
+      "name": "RTP 与波动率",
       "group": "field",
       "tags": [
-        "推理"
+        "RTP"
       ],
-      "definition": "主打先思考再作答的推理模型、思维链方法，以及数学与逻辑评测上的突破和争议。"
+      "definition": "RTP、波动率与最大奖金倍数的设定、调整与实测：参数变化对玩家与平台的影响。"
     },
     {
-      "slug": "multimodal",
-      "name": "多模态",
+      "slug": "jackpots",
+      "name": "Jackpot 大奖",
       "group": "field",
       "tags": [
-        "多模态"
+        "jackpot"
       ],
-      "definition": "文字之外的图像理解、图文混排以及音视频输入输出模型与产品进展。"
+      "definition": "jackpot 网络的中奖记录、网络调整与新品：大额中奖与累积机制。"
     },
     {
-      "slug": "image-gen",
-      "name": "图像生成",
+      "slug": "tournaments",
+      "name": "锦标赛",
       "group": "field",
       "tags": [
-        "图像生成"
+        "锦标赛"
       ],
-      "definition": "文生图模型更新、修图与图像编辑能力，以及主流 AI 绘画创作工具。"
+      "definition": "线上锦标赛与大奖赛：主办方、奖池、赛制与结果。"
     },
     {
-      "slug": "video",
-      "name": "AI 视频",
+      "slug": "promotions",
+      "name": "促销与活动",
       "group": "field",
       "tags": [
-        "视频"
+        "促销"
       ],
-      "definition": "文生视频模型、AI 视频编辑工具，以及影视和短片创作的新玩法。"
+      "definition": "平台与厂商的促销活动、返奖机制与大事件，对玩家实际可参与的部分。"
     },
     {
-      "slug": "voice",
-      "name": "语音与音频",
+      "slug": "regulation",
+      "name": "牌照与合规",
       "group": "field",
       "tags": [
-        "语音"
+        "牌照与合规"
       ],
-      "definition": "语音合成、实时语音对话、音乐生成和音频理解相关的模型与产品。"
+      "definition": "各辖区的牌照、新规与执法：MGA、UKGC 等监管机构与亚洲市场的合规进展。"
     },
     {
-      "slug": "embodied",
-      "name": "具身智能",
+      "slug": "asia",
+      "name": "亚洲市场",
       "group": "field",
       "tags": [
-        "具身智能"
+        "亚洲市场"
       ],
-      "definition": "装进机器人身体里的 AI，涵盖人形机器人、具身基础模型与真实场景操控。"
+      "definition": "亚洲线上博彩与 slot 市场的监管、扩张与本土化动态。"
     },
     {
-      "slug": "on-device",
-      "name": "端侧 AI",
+      "slug": "crypto",
+      "name": "加密支付",
       "group": "field",
       "tags": [
-        "端侧"
+        "加密支付"
       ],
-      "definition": "直接跑在手机和电脑本地的小模型、离线运行工具与端侧芯片进展。"
+      "definition": "加密币支付、链上游戏与无许可平台相关的动态与风险。"
     },
     {
-      "slug": "open-source",
-      "name": "开源生态",
+      "slug": "mobile",
+      "name": "移动端",
       "group": "field",
       "tags": [
-        "开源生态",
-        "开源/仓库"
+        "移动端"
       ],
-      "definition": "开放权重、可下载自部署的模型，以及开源框架和 GitHub 上走红的 AI 项目。"
+      "definition": "移动端 slot 与 live 游戏的适配、原生 App 与性能变化。"
     },
     {
-      "slug": "engineering",
-      "name": "部署工程",
-      "group": "field",
-      "tags": [
-        "部署/工程"
-      ],
-      "definition": "把大模型跑得更快、更省钱的工程实践：推理加速、显存优化、服务部署与基础设施。"
-    },
-    {
-      "slug": "data-training",
-      "name": "数据与训练",
-      "group": "field",
-      "tags": [
-        "数据/训练"
-      ],
-      "definition": "大模型的训练方法与数据工程：数据集构建、合成数据、预训练、后训练和算力成本。"
-    },
-    {
-      "slug": "safety",
-      "name": "安全对齐",
-      "group": "field",
-      "tags": [
-        "安全/对齐"
-      ],
-      "definition": "围绕模型可控与防滥用的安全研究：越狱与防御、模型行为分析、安全评测和治理框架。"
-    },
-    {
-      "slug": "mcp",
-      "name": "MCP 与工具调用",
-      "group": "field",
-      "tags": [
-        "MCP/工具调用"
-      ],
-      "definition": "让模型连上外部软件和数据的 MCP 协议、工具调用（Function Calling）及各类生态集成。"
-    },
-    {
-      "slug": "model-releases",
-      "name": "模型发布",
+      "slug": "new-releases",
+      "name": "新游发布",
       "group": "genre",
       "tags": [
-        "模型发布"
+        "新游发布"
       ],
-      "definition": "各家新模型发布、开源权重上线，以及重点版本的能力和价格变化。"
+      "definition": "各家新 slot 与 live 游戏发布：首发、独家上线与版本更新。"
     },
     {
-      "slug": "product-updates",
-      "name": "产品更新",
+      "slug": "feature-updates",
+      "name": "功能更新",
       "group": "genre",
       "tags": [
-        "产品更新"
+        "功能更新"
       ],
-      "definition": "AI 应用和工具的功能上新、改版与定价调整——看谁家的产品更好用或更贵了。"
+      "definition": "平台与工具的功能上新、改版与价格调整——看哪家的工具更好用。"
     },
     {
-      "slug": "papers",
-      "name": "论文研究",
+      "slug": "reviews",
+      "name": "评测与实测",
       "group": "genre",
       "tags": [
-        "论文/研究"
+        "评测/RTP"
       ],
-      "definition": "值得精读的 AI 论文与科研成果，覆盖模型架构、训练方法、能力评测和理论发现。"
+      "definition": "第三方 RTP 实测、volatility 验证与游戏评测。"
     },
     {
-      "slug": "benchmarks",
-      "name": "评测基准",
+      "slug": "strategies",
+      "name": "策略与上手",
       "group": "genre",
       "tags": [
-        "评测/基准"
+        "策略/上手"
       ],
-      "definition": "各大模型的第三方评测成绩、榜单变动，以及评测方法本身的争议。"
-    },
-    {
-      "slug": "tutorials",
-      "name": "教程实践",
-      "group": "genre",
-      "tags": [
-        "教程/实践"
-      ],
-      "definition": "上手就能用的实操文章：提示词写法、工作流搭建、工具用法与真实踩坑经验。"
+      "definition": "上手就能用的实操内容：玩法讲解、RTP 说明、平台对比与真实体验。"
     },
     {
       "slug": "opinions",
@@ -305,7 +213,7 @@
       "tags": [
         "大佬观点"
       ],
-      "definition": "行业关键人物的思考与交锋：创始人访谈、研究者论战与一线投资人判断。"
+      "definition": "行业关键人物的判断：创始人访谈、市场预测与监管争论。"
     },
     {
       "slug": "trends",
@@ -314,7 +222,7 @@
       "tags": [
         "现象/趋势"
       ],
-      "definition": "AI 正在带来的变化：新的使用方式、刚冒头的能力，以及对行业和社会的影响。"
+      "definition": "线上游戏正在发生的变化：新玩法、市场结构与玩家行为。"
     },
     {
       "slug": "industry",
@@ -323,16 +231,16 @@
       "tags": [
         "行业动态"
       ],
-      "definition": "AI 圈的商业大事件：融资并购、高层变动、巨头合作与竞争格局变化。"
+      "definition": "厂商的商业大事件：融资并购、高层变动、合作与竞争格局。"
     },
     {
       "slug": "policy",
-      "name": "政策监管",
+      "name": "政策与监管",
       "group": "genre",
       "tags": [
         "政策/监管"
       ],
-      "definition": "各国关于 AI 的法规立法、算力与模型出口管制，以及全球治理动向。"
+      "definition": "各辖区的法规、牌照与执法动作，以及行业合规走向。"
     }
   ]
 }

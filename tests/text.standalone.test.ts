@@ -60,7 +60,7 @@ test("writing and public reading agree about Chinese, including Japanese with ka
     }
   }
   assert.equal(isChineseBody({ language: "ja", body_text: "人工知能研究開発" }), false);
-  assert.equal(isChineseBody({ language: null, body_text: "新的人工智能模型发布了。" }), true);
+  assert.equal(isChineseBody({ language: null, body_text: "新的人工智能新游发布了。" }), true);
   assert.equal(isChineseBody({ language: "zh-Hans", body_text: "API" }), true);
   assert.equal(isChineseBody({ language: "en", body_text: "An English article quoting 人工智能." }), false);
 });
@@ -85,8 +85,9 @@ test("a few Han characters in a long English body do not make it Chinese", () =>
 });
 
 test("displayTag maps slash tags to clean labels, hides internal filter tags, and keeps ordinary tags", () => {
-  assert.equal(displayTag("开源/仓库"), "开源");
-  assert.equal(displayTag("部署/工程"), "工程部署");
-  assert.equal(displayTag("非AI/通用工具"), null);
-  assert.equal(displayTag("OpenAI"), "OpenAI");
+  assert.equal(displayTag("RTP/机制"), "RTP 与机制");
+  assert.equal(displayTag("评测/RTP"), "评测");
+  assert.equal(displayTag("策略/上手"), "策略");
+  assert.equal(displayTag("政策/监管"), "政策/监管");
+  assert.equal(displayTag("Pragmatic Play"), "Pragmatic Play");
 });

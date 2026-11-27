@@ -35,11 +35,11 @@ const entry = (url: string, fields = "") => `<entry><id>entry:${url}</id><title>
 const atom = (entries: string) => `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">${entries}</feed>`;
 const fixtures: Record<string, string> = {
   "/media.xml": atom(entry(watch, `<media:group><media:content url="https://www.youtube.com/v/COJAZQM1aeQ" type="application/x-shockwave-flash"/><media:description>Use &lt;video&gt; and a real app. This is a video description, not a transcript.</media:description></media:group>`) + entry(shorts, `<media:description type="html">&lt;p&gt;A &lt;b&gt;short video&lt;/b&gt; description.&lt;/p&gt;</media:description>`)),
-  "/rss.xml": `<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Video</title><link>https://vimeo.com/1105244173</link><media:group><media:content medium="video" type="video/mp4"/><media:description>Published video description.</media:description></media:group></item></channel></rss>`,
+  "/rss.xml": `<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Video</title><link>https://vimeo.com/1105244173</link><media:group><media:content medium="live" type="video/mp4"/><media:description>Published video description.</media:description></media:group></item></channel></rss>`,
   "/content.xml": atom(entry(watch, `<content type="html"><![CDATA[<p>${feedBody}</p>]]></content>`)),
   "/summary.xml": atom(entry(watch, `<summary>${feedBody}</summary>`)),
   "/text.xml": atom(entry("https://publisher.example/article", `<summary>${feedBody}</summary>`)),
-  "/article-with-video.xml": atom(entry("https://publisher.example/article", `<media:group><media:content medium="video"/><media:description>An accompanying clip.</media:description></media:group>`)),
+  "/article-with-video.xml": atom(entry("https://publisher.example/article", `<media:group><media:content medium="live"/><media:description>An accompanying clip.</media:description></media:group>`)),
 };
 for (const [path, xml] of Object.entries(fixtures)) mock.get("https://publisher.example").intercept({ path }).reply(200, xml, { headers: { "content-type": "application/atom+xml" } }).persist();
 let videoReads = 0;
