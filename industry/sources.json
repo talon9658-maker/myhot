@@ -28,16 +28,9 @@
     {
       "id": "weblist-vegasslotsonline",
       "name": "VegasSlotsOnline News",
-      "kind": "web_list",
+      "kind": "rss",
       "config": {
-        "url": "https://www.vegasslotsonline.com/news/",
-        "parseMode": "html",
-        "itemSelector": "article",
-        "linkSelector": "a",
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
-        "publishedAtUtcOffset": "+00:00",
-        "detail": { "maxFetches": 3 },
+        "feedUrl": "https://www.vegasslotsonline.com/news/feed/",
         "_aihot": { "initialBackfillLimit": 8 }
       },
       "tier": "T2",
@@ -55,11 +48,10 @@
       "config": {
         "url": "https://www.gamblingnews.com/news/slots/",
         "parseMode": "html",
-        "itemSelector": "article, .post-cards .item",
-        "linkSelector": "a[href*='/news/']"
-        ,
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
+        "itemSelector": ".post-cards .item",
+        "linkSelector": "a:has(.heading)",
+        "titleSelector": ".heading",
+        "publishedAtSelector": ".date",
         "publishedAtUtcOffset": "+00:00",
         "detail": { "maxFetches": 3 },
         "_aihot": { "initialBackfillLimit": 8 }
@@ -75,16 +67,9 @@
     {
       "id": "weblist-igamingtimes",
       "name": "iGaming Times",
-      "kind": "web_list",
+      "kind": "rss",
       "config": {
-        "url": "https://igaming-times.com/",
-        "parseMode": "html",
-        "itemSelector": "article",
-        "linkSelector": "a",
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
-        "publishedAtUtcOffset": "+00:00",
-        "detail": { "maxFetches": 3 },
+        "feedUrl": "https://igaming-times.com/rss.xml",
         "_aihot": { "initialBackfillLimit": 8 }
       },
       "tier": "T2",
@@ -118,10 +103,9 @@
       "config": {
         "url": "https://www.igamingrepublic.com/",
         "parseMode": "html",
-        "itemSelector": "article",
-        "linkSelector": "a",
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
+        "itemSelector": "a.flowitem",
+        "titleSelector": "b",
+        "publishedAtSelector": ".meta",
         "publishedAtUtcOffset": "+00:00",
         "detail": { "maxFetches": 3 },
         "_aihot": { "initialBackfillLimit": 8 }
@@ -160,16 +144,15 @@
     {
       "id": "weblist-pragmatic",
       "name": "Pragmatic Play News",
-      "kind": "web_list",
+      "kind": "json_list",
       "config": {
-        "url": "https://www.pragmaticplay.com/en/news/",
-        "parseMode": "html",
-        "itemSelector": "article, li.post, .post",
-        "linkSelector": "a",
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
-        "publishedAtUtcOffset": "+00:00",
-        "detail": { "maxFetches": 3 },
+        "url": "https://www.pragmaticplay.com/wp-json/wp/v2/posts?per_page=30&lang=en",
+        "titlePaths": ["title.rendered"],
+        "urlTemplate": "{raw:link}",
+        "publishedAtPath": "date",
+        "summaryPaths": ["excerpt.rendered"],
+        "summaryIsBody": true,
+        "allowUrlPrefixes": ["https://www.pragmaticplay.com/en/"],
         "_aihot": { "initialBackfillLimit": 8 }
       },
       "tier": "T1",
@@ -183,16 +166,9 @@
     {
       "id": "weblist-asgam",
       "name": "Inside Asian Gaming",
-      "kind": "web_list",
+      "kind": "rss",
       "config": {
-        "url": "https://asgam.com/",
-        "parseMode": "html",
-        "itemSelector": "article",
-        "linkSelector": "a",
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
-        "publishedAtUtcOffset": "+08:00",
-        "detail": { "maxFetches": 3 },
+        "feedUrl": "https://asgam.com/feed/",
         "_aihot": { "initialBackfillLimit": 8 }
       },
       "tier": "T2",
@@ -205,7 +181,7 @@
     },
     {
       "id": "weblist-allin",
-      "name": "Allin News · 港澳博彩",
+      "name": "Allin News · 港澳博彩（暂停：站点强制验证码，采集器过不了）",
       "kind": "web_list",
       "config": {
         "url": "https://www.allinmedia.com.hk/category/gambling-news-2/",
@@ -224,21 +200,15 @@
       "interval_minutes": 180,
       "tags": ["媒体", "亚洲市场"],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "enabled": false
     },
     {
       "id": "weblist-gamingslots",
-      "name": "GamingSlots",
-      "kind": "web_list",
+      "name": "Gambling News（全类 RSS，替代被 Cloudflare 封的 GamingSlots）",
+      "kind": "rss",
       "config": {
-        "url": "https://www.gamingslots.com/slots-news/",
-        "parseMode": "html",
-        "itemSelector": "article",
-        "linkSelector": "a",
-        "titleSelector": "h2 a, h3 a",
-        "publishedAtSelector": "time",
-        "publishedAtUtcOffset": "+00:00",
-        "detail": { "maxFetches": 3 },
+        "feedUrl": "https://www.gamblingnews.com/feed/",
         "_aihot": { "initialBackfillLimit": 8 }
       },
       "tier": "T2",

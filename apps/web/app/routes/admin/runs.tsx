@@ -55,6 +55,14 @@ export default function RunsAdmin({ loaderData }: Route.ComponentProps) {
         <Stat label="回执结果未知" value={num(r.receipts.issues.filter((x) => x.status === "unknown").length)} tone={r.receipts.issues.some((x) => x.status === "unknown") ? "bad" : "ok"} hint={`7 天 ${num(Object.values(r.receipts.counts).reduce((a, b) => a + b, 0))} 次付费请求`} />
         <Stat label="投递待核实" value={num(r.deliveries.filter((d) => d.status === "unknown").length)} tone={r.deliveries.some((d) => d.status === "unknown") ? "bad" : "ok"} />
       </div>
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <Stat label="24h 新文章" value={num(r.pipeline.newToday)} hint="采集进库的文章数" />
+        <Stat label="待分析" value={num(r.pipeline.pendingAnalysis)} tone={r.pipeline.pendingAnalysis > 50 ? "warn" : undefined} hint="采到但模型还没跑完" />
+        <Stat label="分析失败" value={num(r.pipeline.failedAnalysis)} tone={r.pipeline.failedAnalysis ? "bad" : undefined} hint="近 30 天处理失败" />
+        <Stat label="已精选" value={num(r.pipeline.selected)} hint="累计" />
+        <Stat label="已发布" value={num(r.pipeline.published)} tone={r.pipeline.published ? "ok" : undefined} hint="累计" />
+        <Stat label="最近采集" value={r.pipeline.latestDiscovered ? <Time at={r.pipeline.latestDiscovered} /> : "无"} hint="最新文章进库的时刻" />
+      </div>
 
       {r.grouping.waiting > 0 && (
         <Card className="mb-5" title="等待去重确认的精选" right={<span>{num(r.grouping.waiting)} 条等待 · {num(r.grouping.needsAttention)} 条超过 10 分钟</span>} pad={false} scrollable>
