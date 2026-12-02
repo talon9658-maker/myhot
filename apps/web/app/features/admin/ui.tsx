@@ -240,13 +240,15 @@ export function FilterChips({ param, options, resets = [] }: { param: string; op
 /** The numbered buttons a long pager shows: 1 2 … around the current page … N-1 N. */
 const pageNumbers = (total: number, current: number): Array<number | "…"> => {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const keep = new Set([1, 2, total - 1, total, current - 1, current, current + 1]);
+  const keep = [...new Set([1, 2, total - 1, total, current - 1, current, current + 1])].filter(p => p >= 1 && p <= total).sort((a, b) => a - b);
   const out: Array<number | "…"> = [];
-  for (let p = 1; p <= total; p++) out.push(keep.has(p) ? p : "…");
-  // Collapse runs of the ellipsis to one.
-  const squashed: Array<number | "…"> = [];
-  for (const item of out) if (item !== "…" || squashed[squashed.length - 1] !== "…") squashed.push(item);
-  return squashed;
+  let previous = 0;
+  for (const p of keep) {
+    if (p > previous + 1) out.push("…");
+    out.push(p);
+    previous = p;
+  }
+  return out;
 };
 
 export function Pager({ page, hasMore, pages }: { page: number; hasMore: boolean; pages?: number }) {
@@ -265,7 +267,7 @@ export function Pager({ page, hasMore, pages }: { page: number; hasMore: boolean
       {numbers.map((n, i) => n === "…"
         ? <span key={`e${i}`} className="px-1 text-ui-caption-md text-ink-4">…</span>
         : n === page
-          ? <span key={n} className="num inline-flex size-7 items-center justify-center rounded-control bg-ink text-ui-label text-bg">{n}</span>
+          ? <span key={n} aria-current="page" className="num inline-flex size-7 items-center justify-center rounded-control bg-ink text-ui-label text-bg">{n}</span>
           : <ButtonLink key={n} to={to(n)} size="sm"><span className="num">{n}</span></ButtonLink>)}
       {(hasMore || (pages && page < pages)) && <ButtonLink to={to(page + 1)} size="sm">下一页</ButtonLink>}
       {!numbers.length && <span className="num px-2 text-ink-3">第 {page} 页</span>}

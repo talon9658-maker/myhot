@@ -5,6 +5,9 @@
 import type { ModelPreset } from "@aihot/contracts/site-config";
 export type { ModelPreset } from "@aihot/contracts/site-config";
 
+/** Ghot 默认模型服务的请求预算，首次部署或从框架默认值升级时应用。 */
+export const DEFAULT_LLM_BUDGET = { perMinute: 8, perHour: 1000, perDay: 20000 } as const;
+
 /** 具名的模型示例（每个要配自己的密钥）。用不上可以删掉。 */
 export const PRESETS: Record<string, ModelPreset> = {
   // GLM 5.3 Flash always reasons; the lowest effort keeps short structured tasks fast.

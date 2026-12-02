@@ -4,9 +4,8 @@
 > 方向为游戏行业、政策监管、海外出海、市场与技术。slot 版本已独立部署在另一个目录
 > （`feature/slot` 分支 + 独立 compose 项目名），本目录直接改，不切分支、不开 worktree。
 >
-> 原则：`apps/`、`packages/` 本轮不动（唯一的例外见 §8）；只改 `site/`、`industry/`、
-> `tests/` 里的示例项。保留框架结构（五维评分、噪声压制、安全边界、信源分级），
-> 替换的是游戏行业"什么算重要、什么算噪声"。
+> 行业改造主要落在 `site/`、`industry/` 和 `tests/` 的示例项。保留五维评分、噪声压制、安全边界和信源分级，
+> 用游戏行业的例子定义重要消息和噪声。后台增设发布明细与运行统计，用于核对首启时的采集、处理和公开状态。
 
 ---
 
@@ -18,8 +17,9 @@
 - `image: aihot-app` → `gamehot-app`（镜像 tag 分开）
 - web 端口发布 `${PORT:-3000}` → `${PORT:-3001}`（宿主端口 3001；slot 占宿主 3000）
 
-待办（属于 `.env`，不属于仓库）：本目录 `.env` 设 `SITE_URL=http://localhost:3001`。
-容器内 api 仍监听 3001（不发布到宿主），与宿主 3001 是两个层面，不冲突。
+- 前后端使用同一个 `SITE_URL`，本机默认 `http://localhost:3001`。已有 `.env` 如仍写 3000，需更新实际访问地址。
+- 数据库供宿主机本地工具通过 `127.0.0.1:5433` 连接。容器内 API 监听 3001，Web 监听 3000。
+- 默认模型每分钟 8 次、每小时 1,000 次、每天 20,000 次，通过 `site/models.ts` 与 `scripts/seed.ts` 应用到框架原始预算。
 
 ---
 
@@ -131,6 +131,8 @@
 每个信源按 `docs/customize.md` §3 的字段表写：`kind`、`config`、`tier`、`owner_entity_id`
 （A 档全填，官方账号当代表报道）、`participation_mode: "editorial"`、`interval_minutes`
 （监管站 720、媒体 60–120、大厂 120）、`site_fulltext: false` 默认。
+
+当前清单有 94 个信源，默认启用 30 个。存量部署中的信源配置和启用状态由后台管理。采集方式、入口和暂停原因见 [GameHot 信源清单](gamehot-sources.md)。
 
 ## 7. 批 5：`industry/topics.json`
 

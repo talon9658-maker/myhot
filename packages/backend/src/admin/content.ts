@@ -7,11 +7,12 @@ import { SELECTION } from "@aihot/industry/selection";
 import { correctReportClassification } from "../reports/correct.ts";
 import type { AdminContentChain, AdminContentRow, AdminPublications, AdminPublication, AdminPresentationRefresh, AdminRerun, BeforeJson } from "@aihot/contracts/admin";
 import { ARTICLE_ID_PATTERN, CATEGORY_KEYS } from "@aihot/contracts/taxonomy";
-import { sql, type Db, type Tx } from "../db.ts";
+import { one, sql, type Db, type Tx } from "../db.ts";
 import { enqueue, QUEUES } from "../jobs/queue.ts";
 import { needsGrouping, queueProcessing } from "../jobs/content.ts";
 import { identityKeyForUrl, normalizeUrl } from "../lib/url.ts";
 import { publishArticleTx, setSeoDecision } from "../publication/publish.ts";
+import { browsedCondition, listedCondition, releasedCondition, selectedCondition } from "../publication/scope.ts";
 import { emit } from "../modules.ts";
 import { requestRegroup } from "../events/corrections.ts";
 import { syncArticleEventCopyTx } from "../events/copy.ts";
@@ -195,39 +196,33 @@ export async function searchContent(q: string): Promise<BeforeJson<AdminContentR
   return read(sql`a.title ILIKE ${`%${term}%`} OR p.title ILIKE ${`%${term}%`}`);
 }
 
-/** Every report in the public scope, newest first: what readers can see, and why the rest is not. */
+/** Public publication records, including whether readers can see them yet. */
 export async function publicationsOverview(page = 1, pageSize = 100): Promise<BeforeJson<AdminPublications>> {
   const size = Math.min(Math.max(pageSize, 1), 200);
-  const offset = (Math.min(Math.max(page, 1), Number.MAX_SAFE_INTEGER) - 1) * size;
+  const now = new Date();
   const floor = SELECTION.browseFloor;
-  type CountsRow = { total: number; visible: number; selected: number; ineligible: number; belowFloor: number; noScore: number };
-  const [counts, totalRow, rows] = await Promise.all([
-    sql<CountsRow[]>`
-      SELECT
-        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public') AS total,
-        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public'
-           AND p.eligible AND (p.score IS NULL OR p.score >= ${floor})) AS visible,
-        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND p.selected) AS selected,
-        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND NOT p.eligible) AS ineligible,
-        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND p.eligible AND p.score < ${floor}) AS belowFloor,
-        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND p.eligible AND p.score IS NULL) AS noScore`,
-    sql<{ total: number }[]>`SELECT count(*)::int AS total FROM publications p WHERE p.visibility = 'public'`,
-    sql<BeforeJson<NonNullable<AdminPublications["rows"][number]>>[]>`
+  // Count first to find the last page, using the same snapshot and release clock for its rows.
+  return sql.begin("ISOLATION LEVEL REPEATABLE READ READ ONLY", async tx => {
+    const counts = one(await tx<Omit<AdminPublications["counts"], "browseFloor">[]>`
+      SELECT count(*)::int AS total,
+        count(*) FILTER (WHERE ${browsedCondition(now)})::int AS visible,
+        count(*) FILTER (WHERE ${selectedCondition(now)})::int AS selected,
+        count(*) FILTER (WHERE (${releasedCondition(now)}) IS NOT TRUE)::int AS unreleased,
+        count(*) FILTER (WHERE ${releasedCondition(now)} AND NOT p.eligible)::int AS ineligible,
+        count(*) FILTER (WHERE ${listedCondition(now)} AND p.score < ${floor})::int AS "belowFloor",
+        count(*) FILTER (WHERE ${listedCondition(now)} AND p.score IS NULL)::int AS "noScore"
+      FROM publications p WHERE p.visibility = 'public'`);
+    const pageCount = Math.max(Math.ceil(counts.total / size), 1);
+    const pageNum = Math.min(Math.max(page, 1), pageCount);
+    const rows = await tx<BeforeJson<AdminPublications["rows"]>>`
       SELECT p.article_id AS id, coalesce(p.title, '') AS title, p.url, s.name AS source, p.discovered_at,
-             a.processing_state, p.visibility, p.selected, p.score, p.timeline_at, p.eligible, p.seat
+             a.processing_state, p.visibility, p.selected, p.score, p.timeline_at, p.eligible, p.seat,
+             (${releasedCondition(now)}) IS TRUE AS released
       FROM publications p JOIN sources s ON s.id = p.source_id JOIN articles a ON a.id = p.article_id
-      WHERE p.visibility = 'public' ORDER BY p.timeline_at DESC, p.article_id DESC LIMIT ${size} OFFSET ${offset}`,
-  ]);
-  const c = counts[0];
-  const total = totalRow[0]?.total ?? 0;
-  const pageNum = Math.min(Math.max(page, 1), Math.max(Math.ceil(total / size), 1));
-  return {
-    page: pageNum,
-    pageSize: size,
-    pageCount: Math.max(Math.ceil(total / size), 1),
-    counts: c ? { ...c, browseFloor: floor } : { total: 0, visible: 0, selected: 0, ineligible: 0, belowFloor: 0, noScore: 0, browseFloor: floor },
-    rows,
-  };
+      WHERE p.visibility = 'public' ORDER BY p.timeline_at DESC, p.article_id DESC
+      LIMIT ${size} OFFSET ${(pageNum - 1) * size}`;
+    return { page: pageNum, pageSize: size, pageCount, counts: { ...counts, browseFloor: floor }, rows };
+  });
 }
 
 type Chain = BeforeJson<AdminContentChain>;
@@ -244,7 +239,8 @@ export async function contentChain(id: string): Promise<Chain | null> {
     sql<Chain["revisions"]>`SELECT revision, title, content_hash, created_at FROM article_revisions WHERE article_id = ${id} ORDER BY revision DESC LIMIT 10`,
     sql<Chain["analyses"]>`
       SELECT an.id, an.origin, an.model, an.prompt_version, an.input_revision, an.relevance, an.category, an.score, an.selected, an.title_zh, an.reason_zh,
-             an.created_at,
+             an.created_at, an.output->'scores' AS scores, an.output->>'scoreModel' AS score_model, an.output->'threshold' AS score_threshold,
+             (an.output->'scoreRefused' = 'true'::jsonb) IS TRUE AS score_refused,
              (SELECT coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'status', r.status, 'service', r.service, 'model', r.model, 'cost', r.cost, 'at', r.created_at) ORDER BY r.id), '[]'::jsonb)
                 FROM receipts r WHERE r.id = ANY(an.receipt_ids)) AS receipts
       FROM analyses an WHERE an.article_id = ${id} ORDER BY an.created_at DESC LIMIT 10`,

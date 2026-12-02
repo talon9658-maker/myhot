@@ -210,6 +210,7 @@ export interface AdminPublications {
     total: number;
     visible: number;
     selected: number;
+    unreleased: number;
     ineligible: number;
     belowFloor: number;
     noScore: number;
@@ -219,6 +220,7 @@ export interface AdminPublications {
     timeline_at: Timestamp;
     eligible: boolean;
     seat: boolean;
+    released: boolean;
   }>;
 }
 
@@ -273,6 +275,7 @@ export interface AdminContentChain {
   analyses: Array<{
     id: number; origin: string; model: string | null; prompt_version: string | null; input_revision: number; relevance: string | null; category: string | null;
     score: number | null; selected: boolean | null; title_zh: string | null; reason_zh: string | null; created_at: Timestamp;
+    scores: number[] | null; score_model: string | null; score_threshold: number | null; score_refused: boolean;
     receipts: Array<{ id: number; status: string; service: string; model: string | null; cost: number | null; at: Timestamp }>;
   }>;
   publication: AdminPublication | null;

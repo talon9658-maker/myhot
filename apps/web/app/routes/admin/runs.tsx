@@ -58,10 +58,10 @@ export default function RunsAdmin({ loaderData }: Route.ComponentProps) {
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Stat label="24h 新文章" value={num(r.pipeline.newToday)} hint="采集进库的文章数" />
-        <Stat label="待分析" value={num(r.pipeline.pendingAnalysis)} tone={r.pipeline.pendingAnalysis > 50 ? "warn" : undefined} hint="采到但模型还没跑完" />
+        <Stat label="待处理" value={num(r.pipeline.pendingAnalysis)} tone={r.pipeline.pendingAnalysis > 50 ? "warn" : undefined} hint="待处理、正在处理或等待重试" />
         <Stat label="分析失败" value={num(r.pipeline.failedAnalysis)} tone={r.pipeline.failedAnalysis ? "bad" : undefined} hint="近 30 天处理失败" />
         <Stat label="已精选" value={num(r.pipeline.selected)} hint="累计" />
-        <Stat label="已发布" value={num(r.pipeline.published)} tone={r.pipeline.published ? "ok" : undefined} hint="累计" />
+        <Stat label="全部动态可见" value={num(r.pipeline.published)} tone={r.pipeline.published ? "ok" : undefined} hint="当前可浏览" />
         <Stat label="最近采集" value={r.pipeline.latestDiscovered ? <Time at={r.pipeline.latestDiscovered} /> : "无"} hint="最新文章进库的时刻" />
       </div>
 
