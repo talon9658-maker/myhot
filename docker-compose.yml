@@ -31,6 +31,9 @@ services:
       POSTGRES_USER: aihot
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aihot}
       POSTGRES_DB: aihot
+    # 发布到宿主 5433，方便 Navicat 等工具直连（slot 的库在 5432，互不冲突）。
+    ports:
+      - "5433:5432"
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:

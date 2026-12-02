@@ -252,6 +252,9 @@ commentary/position/active）；标签词表（`CATEGORY_TAGS` 等）和实体�
    docker compose up -d --build
    node scripts/smoke.ts --base http://localhost:3001
    ```
+   Windows 本地：`tests/analyze.test.ts` 里 3 个 SIGTERM 排水测试（`child.kill("SIGTERM")`
+   在 Windows 上是硬终止而非信号，worker 无法排水）会自动跳过（`POSIX_ONLY`，
+   非 win32 平台照常跑）；完整验证交给 Linux CI 或 Docker 里的 Linux 环境。
 3. 人工过一遍：首页、全部动态、日报、主题页、关于页；后台"信源"页看抓取成功情况；
 4. 首启 `COLLECT_ENABLED=true`、`MODEL_CALLS_ENABLED=true`（开发时其他安全阀保持关）。
 

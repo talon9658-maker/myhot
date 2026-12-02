@@ -201,6 +201,27 @@ export interface AdminContentSearch {
   rows: AdminContentRow[];
 }
 
+/** Every publication the readers could or could not see, with why. */
+export interface AdminPublications {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  counts: {
+    total: number;
+    visible: number;
+    selected: number;
+    ineligible: number;
+    belowFloor: number;
+    noScore: number;
+    browseFloor: number;
+  };
+  rows: Array<AdminContentRow & {
+    timeline_at: Timestamp;
+    eligible: boolean;
+    seat: boolean;
+  }>;
+}
+
 /** The publications row of an item, as the publish step wrote it. */
 export interface AdminPublication {
   article_id: string;
@@ -343,6 +364,14 @@ export interface AdminRuns {
     next_fetch_at: Timestamp | null; interval_minutes: number; last_error: string | null;
   }>;
   receipts: { counts: Record<string, number>; issues: AdminReceiptIssue[] };
+  pipeline: {
+    newToday: number;
+    pendingAnalysis: number;
+    failedAnalysis: number;
+    selected: number;
+    published: number;
+    latestDiscovered: Timestamp | null;
+  };
   deliveries: AdminDeliveryIssue[];
   errors: Array<{ error: string; n: number; last: Timestamp; example: string }>;
   retrying: { count: number; next: Timestamp | null };

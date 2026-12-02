@@ -3,8 +3,9 @@
 // ledger → grouping → deliveries. Visibility changes and manual corrections go through editorial
 // overrides with a version check, are re-projected to every public exit, and are audited.
 import { z } from "zod";
+import { SELECTION } from "@aihot/industry/selection";
 import { correctReportClassification } from "../reports/correct.ts";
-import type { AdminContentChain, AdminContentRow, AdminPublication, AdminPresentationRefresh, AdminRerun, BeforeJson } from "@aihot/contracts/admin";
+import type { AdminContentChain, AdminContentRow, AdminPublications, AdminPublication, AdminPresentationRefresh, AdminRerun, BeforeJson } from "@aihot/contracts/admin";
 import { ARTICLE_ID_PATTERN, CATEGORY_KEYS } from "@aihot/contracts/taxonomy";
 import { sql, type Db, type Tx } from "../db.ts";
 import { enqueue, QUEUES } from "../jobs/queue.ts";
@@ -192,6 +193,41 @@ export async function searchContent(q: string): Promise<BeforeJson<AdminContentR
   const url = /^https?:\/\//i.test(term) ? normalizeUrl(term) : null;
   if (url) return read(sql`a.url IN (${term}, ${url}) OR a.identity_key IN (${await materialIdentityForUrl(term)}, ${identityKeyForUrl(term, { keepFragment: true })})`);
   return read(sql`a.title ILIKE ${`%${term}%`} OR p.title ILIKE ${`%${term}%`}`);
+}
+
+/** Every report in the public scope, newest first: what readers can see, and why the rest is not. */
+export async function publicationsOverview(page = 1, pageSize = 100): Promise<BeforeJson<AdminPublications>> {
+  const size = Math.min(Math.max(pageSize, 1), 200);
+  const offset = (Math.min(Math.max(page, 1), Number.MAX_SAFE_INTEGER) - 1) * size;
+  const floor = SELECTION.browseFloor;
+  type CountsRow = { total: number; visible: number; selected: number; ineligible: number; belowFloor: number; noScore: number };
+  const [counts, totalRow, rows] = await Promise.all([
+    sql<CountsRow[]>`
+      SELECT
+        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public') AS total,
+        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public'
+           AND p.eligible AND (p.score IS NULL OR p.score >= ${floor})) AS visible,
+        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND p.selected) AS selected,
+        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND NOT p.eligible) AS ineligible,
+        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND p.eligible AND p.score < ${floor}) AS belowFloor,
+        (SELECT count(*)::int FROM publications p WHERE p.visibility = 'public' AND p.eligible AND p.score IS NULL) AS noScore`,
+    sql<{ total: number }[]>`SELECT count(*)::int AS total FROM publications p WHERE p.visibility = 'public'`,
+    sql<BeforeJson<NonNullable<AdminPublications["rows"][number]>>[]>`
+      SELECT p.article_id AS id, coalesce(p.title, '') AS title, p.url, s.name AS source, p.discovered_at,
+             a.processing_state, p.visibility, p.selected, p.score, p.timeline_at, p.eligible, p.seat
+      FROM publications p JOIN sources s ON s.id = p.source_id JOIN articles a ON a.id = p.article_id
+      WHERE p.visibility = 'public' ORDER BY p.timeline_at DESC, p.article_id DESC LIMIT ${size} OFFSET ${offset}`,
+  ]);
+  const c = counts[0];
+  const total = totalRow[0]?.total ?? 0;
+  const pageNum = Math.min(Math.max(page, 1), Math.max(Math.ceil(total / size), 1));
+  return {
+    page: pageNum,
+    pageSize: size,
+    pageCount: Math.max(Math.ceil(total / size), 1),
+    counts: c ? { ...c, browseFloor: floor } : { total: 0, visible: 0, selected: 0, ineligible: 0, belowFloor: 0, noScore: 0, browseFloor: floor },
+    rows,
+  };
 }
 
 type Chain = BeforeJson<AdminContentChain>;
