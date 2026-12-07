@@ -29,6 +29,7 @@ import { backupConfigured, lastBackupStatus } from "./backup.ts";
 import { GROUPING_WARN_AFTER_MS, waitingSelectedNews } from "./grouping.ts";
 import { upstreamFindings } from "../media/upstream.ts";
 import { serverModules } from "../modules.ts";
+import { MODELS } from "../providers/llm.ts";
 import { awaitingRelease, providerAccessRefused } from "../providers/receipts.ts";
 import { SOURCE_PROBLEMS, sourceHealth } from "../sources/health.ts";
 
@@ -411,7 +412,9 @@ const provider = (service: string) => serverModules().find((module) => module.pr
 export const providerName = (service: string) => provider(service)?.name ?? service;
 export const providerStops = async (service: string, models?: ReadonlySet<string>): Promise<string> => {
   const p = provider(service);
-  return p ? (p.stops ?? modelStops(service, models)) : "相关功能停了";
+  if (p?.stops) return p.stops;
+  if (p || Object.values(MODELS).some((model) => model.service === service)) return modelStops(service, models);
+  return "相关功能停了";
 };
 export const providerConsole = (service: string) => provider(service)?.where ?? `${service} 后台`;
 

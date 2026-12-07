@@ -12,10 +12,12 @@ import { closeDb, sql } from "@aihot/backend/db";
 import { upsertMaterial } from "@aihot/backend/content/materials";
 import { analyzeArticle, buildMaterial, loadAnalyzeInput, normalizeAnalysis, normalizeStructure, runAnalysis, selectionThreshold, StructureSchema, type AnalyzeInputArticle, UNDERSTAND_FLOOR } from "@aihot/backend/editorial/analyze";
 import { createSource, updateSource } from "@aihot/backend/admin/sources";
+import { contentChain } from "@aihot/backend/admin/content";
 import { processArticle, queueProcessing } from "@aihot/backend/jobs/content";
 import { isPoolEligible } from "@aihot/backend/publication/rules";
 import { getBoss, QUEUES, stopBoss } from "@aihot/backend/jobs/queue";
 import { compactAnswerFirstSummary, enforceIdentity, MAX_BODY_CHARS, parseTranslateOutput } from "@aihot/backend/editorial/writing";
+import { entityIdentity } from "@aihot/backend/editorial/vocabulary";
 import { READER_WORDING } from "@aihot/industry/wording";
 import { SELECTION } from "@aihot/industry/selection";
 import { ITEM_TYPES } from "@aihot/industry/taxonomy";
@@ -27,7 +29,7 @@ const CLASSED_SOURCE = `test-analyze-classed-${T}`;
 
 interface Req { step: AnalysisStep; marker: string; user: string }
 const requests: Req[] = [];
-const MARKERS = ["CLEAR", "RESCUE", "LOW", "OFFTOPIC", "BARE", "VAGUE", "THIN", "SENSITIVE", "推文", "WORDY", "REFUSAL", "RENUMBER", "UNMENDED", "ECOSYS", "BAD_STRUCT"];
+const MARKERS = ["CLEAR", "RESCUE", "LOW", "OFFTOPIC", "BARE", "VAGUE", "THIN", "SENSITIVE", "推文", "WORDY", "REFUSAL", "RENUMBER", "UNMENDED", "ECOSYS", "BAD_STRUCT", "SCORE_STOP_FIRST", "SCORE_STOP_SECOND"];
 // The scores sit a few points around the pack's T1 threshold and understand floor, so each case means
 // the same after a site recalibrates them: selected when the two add up to 2 × T1, written like a
 // selected item when they add up to more than 2 × FLOOR, translated otherwise.
@@ -61,7 +63,12 @@ const provider = await stub(async (_hit, req) => {
     await waiting.release.promise;
   }
   if (step === "prefilter") return answer({ label: marker === "OFFTOPIC" || marker === "BARE" ? "BLOCK" : marker === "VAGUE" ? "UNKNOWN" : "PASS", reason: "测试" });
-  if (step === "score") return answer({ attentionScore: scoreAnswers[marker]?.shift() ?? SELECTING_SCORE });
+  if (step === "score") {
+    if (marker === "SCORE_STOP_FIRST" || (marker === "SCORE_STOP_SECOND" && calls(marker).filter(s => s === "score").length === 2)) {
+      return new Reply(400, { error: { code: "1301", message: "content filter refused scoring" } });
+    }
+    return answer({ attentionScore: marker === "SCORE_STOP_SECOND" ? 0 : scoreAnswers[marker]?.shift() ?? SELECTING_SCORE });
+  }
   // Copy with a word a site keeps from readers (added to the pack's list below), and its mended form: whole (WORDY),
   // refused by the provider, with a number changed, or with as many such words as before.
   if (step === "understand" && WORDY.includes(marker)) return answer({ itemType: ITEM_TYPES[0], authorRole: "principal", tags: [], editorialJudgment: `理由里有禁用词 ${marker}`, titleZh: `标题里有禁用词 ${marker}`, summaryZh: `${marker} 的摘要。第二句补充 3 个数字。` });
@@ -126,6 +133,19 @@ test("a selected item: prefilter, two scores, the content understanding and the 
   assert.equal(r.output.fact.evidence, "a lab released a model");
   const score = requests.find((q) => q.marker === "CLEAR" && q.step === "score")!;
   assert.match(score.user, /【标题】\nCLEAR model release/, "the score reads the original title, before any writing");
+});
+
+test("a refused scoring attempt preserves earlier individual scores for admin diagnosis only", async () => {
+  for (const [marker, scores] of [["SCORE_STOP_SECOND", [0]], ["SCORE_STOP_FIRST", null]] as const) {
+    const id = await article(marker);
+    const output = (await analyzeArticle(id))!.output!;
+    const [diagnosis] = (await contentChain(id))!.analyses;
+    assert.deepEqual(output.scores, scores, marker);
+    assert.deepEqual(diagnosis?.scores, scores, marker);
+    assert.equal(diagnosis?.score_refused, true, marker);
+    assert.equal(diagnosis?.score, null, marker);
+    assert.equal(diagnosis?.selected, false, marker);
+  }
 });
 
 test("a word the site keeps from readers goes back once to be changed; copy without one is not sent", async () => {
@@ -272,6 +292,25 @@ test("guards: a company the input does not name is not written in; long summarie
   assert.ok(runOn.startsWith(head) && "，；".includes(runOn[head.length]!), head);
   assert.deepEqual(parseTranslateOutput("title_zh: 标题\nsummary_zh: 第一句。\n第二句。"), { titleZh: "标题", summaryZh: "第一句。\n第二句。", bodyZh: "" });
   assert.equal(parseTranslateOutput("title_zh: 标题\nbody_zh: 我们懂你。\n\n来源：X：原神 (@mihoyo)").bodyZh, "我们懂你。", "a repeated prompt line is dropped");
+});
+
+test("company evidence distinguishes game publishers from common words and another publisher's studio", () => {
+  const input = { title: "某工作室新游发售", sourceKind: "rss" };
+  for (const [text, company] of [
+    ["The update makes the game easier to play.", "索尼"],
+    ["A first-party developer announced the game.", "任天堂"],
+    ["An epic quest begins.", "Epic Games"],
+    ["Bungie announced the game.", "微软"],
+  ]) {
+    const copy = enforceIdentity({ ...input, text }, { titleZh: `${company}发布新游戏`, summaryZh: "新游戏已发售。" });
+    assert.equal(copy.titleZh, input.title, text);
+  }
+  assert.equal(entityIdentity("第一方"), null);
+  assert.equal(entityIdentity("Bungie"), "sony");
+  for (const [text, company] of [["SIE announced the game.", "索尼"], ["Epic Games announced the game.", "Epic Games"]]) {
+    const titleZh = `${company}发布新游戏`;
+    assert.equal(enforceIdentity({ ...input, text }, { titleZh, summaryZh: "新游戏已发售。" }).titleZh, titleZh);
+  }
 });
 
 test("a source class raises its tier's threshold to the class floor and never lowers one", () => {

@@ -6,6 +6,7 @@ import { tag } from "./setup.ts";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { closeDb, sql } from "@aihot/backend/db";
+import { normalizeTags } from "@aihot/backend/editorial/vocabulary";
 import { findTopic, loadTopicPage, topicMembership } from "@aihot/backend/publication/topics";
 
 after(closeDb);
@@ -16,6 +17,10 @@ test("topic lists and pool counts share the exact membership predicate", async (
   const now = new Date(+at + 1000);
   const cases = [
     { title: "", original: null, tags: ["电竞"], topics: ["esports"] },
+    { title: "引擎加入生成式工具", original: null, tags: normalizeTags(["技术/引擎", "AI生成"]), topics: ["ai-games"] },
+    { title: "生成式资产进入游戏生产", original: null, tags: ["技术/引擎", "AI 生成"], topics: ["ai-games"] },
+    { title: "本批进口网络游戏审批信息", original: null, tags: normalizeTags(["版号"]), topics: ["license-and-minors"] },
+    { title: "发布未成年人保护政策", original: null, tags: normalizeTags(["监管", "未成年人保护"]), topics: ["license-and-minors"] },
     { title: "Nintendo esports", original: null, tags: [], topics: [] },
     { title: "", original: null, tags: ["entity:nintendo"], topics: ["nintendo"] },
     { title: "Unrelated", original: null, tags: ["entity:nintendo", "entity:sony"], topics: [] },
@@ -36,7 +41,7 @@ test("topic lists and pool counts share the exact membership predicate", async (
       VALUES (${id}, ${prefix}, ${row.title}, ${row.original}, ${`https://example.org/${id}`}, ${at}, ${at},
         ${at}, ${row.future ? new Date(+now + 1) : at}, ${row.selected ?? true}, true, ${row.visibility ?? "public"}, 'news', ${row.tags})`;
   }
-  const topics = ["nintendo", "meta", "esports"].map(slug => findTopic(slug)!);
+  const topics = ["nintendo", "meta", "esports", "ai-games", "license-and-minors"].map(slug => findTopic(slug)!);
   const membership = new Map((await sql<{ id: string; topics: string[] }[]>`
     SELECT p.article_id AS id, ${topicMembership(topics)} AS topics FROM publications p WHERE p.source_id = ${prefix}`)
     .map(row => [row.id, row.topics]));

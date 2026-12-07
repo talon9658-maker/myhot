@@ -33,6 +33,11 @@ const budget = await sql`
     AND note = '模型调用熔断（默认模型，所有步骤共用）'`;
 if (budget.count) console.log(`llm budget: ${perMinute}/min, ${perHour}/hour, ${perDay}/day`);
 
+await sql`
+  INSERT INTO budgets (service, per_minute, per_hour, per_day, note)
+  VALUES ('agnes-b', 3, 1200, 20000, 'Ghot Agnes B 模型请求预算')
+  ON CONFLICT (service) DO NOTHING`;
+
 let added = 0;
 for (const s of sources) {
   assertSupportedConfig(s.kind, s.config);

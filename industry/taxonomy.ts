@@ -97,9 +97,9 @@ export const ENTITIES: Record<string, { name: string; displayTag: string | null;
   mihoyo: { name: "米哈游", displayTag: "米哈游", aliases: ["米哈游", "miHoYo"], orgNames: ["米哈游", "miHoYo", "HoYoverse", "黑曜"], otherNames: ["黑曜神谕", "HoYoLAB"] },
   lilith: { name: "莉莉丝", displayTag: "莉莉丝", aliases: ["莉莉丝", "Lilith"], orgNames: ["莉莉丝游戏", "Lilith Game"] },
   yostar: { name: "悠星网络", displayTag: "悠星", aliases: ["悠星", "Yostar", "悠星网络"], orgNames: ["悠星网络", "Yostar"] },
-  nintendo: { name: "任天堂", displayTag: "任天堂", aliases: ["任天堂", "Nintendo"], orgNames: ["任天堂", "Nintendo", "第一方", "第一方工作室"] },
-  sony: { name: "索尼互动娱乐", displayTag: "索尼", aliases: ["索尼", "SIE", "PlayStation", "PS5", "PS4"], orgNames: ["索尼互动娱乐", "Sony Interactive Entertainment", "SIE", "PlayStation"] },
-  microsoft: { name: "微软游戏", displayTag: "微软", aliases: ["微软", "Xbox", "Xbox Wire", "动视暴雪", "Activision Blizzard"], orgNames: ["微软", "Microsoft Gaming", "Xbox", "Xbox Wire", "动视暴雪", "Activision Blizzard", "Bungie"] },
+  nintendo: { name: "任天堂", displayTag: "任天堂", aliases: ["任天堂", "Nintendo"], orgNames: ["任天堂", "Nintendo"] },
+  sony: { name: "索尼互动娱乐", displayTag: "索尼", aliases: ["索尼", "SIE", "PlayStation", "PS5", "PS4"], orgNames: ["索尼互动娱乐", "Sony Interactive Entertainment", "SIE", "PlayStation"], otherNames: ["Bungie"] },
+  microsoft: { name: "微软游戏", displayTag: "微软", aliases: ["微软", "Xbox", "Xbox Wire", "动视暴雪", "Activision Blizzard"], orgNames: ["微软", "Microsoft Gaming", "Xbox", "Xbox Wire", "动视暴雪", "Activision Blizzard"] },
   ea: { name: "EA", displayTag: "EA", aliases: ["EA", "艺电", "Electronic Arts"], orgNames: ["EA", "Electronic Arts", "艺电"] },
   ubisoft: { name: "育碧", displayTag: "育碧", aliases: ["育碧", "Ubisoft"], orgNames: ["育碧", "Ubisoft"] },
   "take-two": { name: "Take-Two", displayTag: "Take-Two", aliases: ["Take-Two", "Rockstar", "2K Games", "Zynga"], orgNames: ["Take-Two Interactive", "Rockstar Games", "2K Games", "Zynga"] },
@@ -117,14 +117,14 @@ export const ENTITIES: Record<string, { name: string; displayTag: string | null;
  * 游戏新闻里“某大厂”张冠李戴高发，这项保留。
  */
 export const IDENTITY_LEXICON: ReadonlyArray<{ id: string; name: string; patterns: RegExp[] }> = [
-  { id: "tencent", name: "腾讯", patterns: [/腾讯|tencent|天美|光子|level\s?infinity/i] },
+  { id: "tencent", name: "腾讯", patterns: [/腾讯|tencent|天美|光子|\blevel\s+infinite\b/i] },
   { id: "netease", name: "网易", patterns: [/网易|netease|雷火/i] },
   { id: "mihoyo", name: "米哈游", patterns: [/米哈游|mihoyo|ho?yoverse|黑曜/i] },
   { id: "lilith", name: "莉莉丝", patterns: [/莉莉丝|lilith/i] },
   { id: "yostar", name: "悠星", patterns: [/悠星|yostar/i] },
-  { id: "nintendo", name: "任天堂", patterns: [/任天堂|nintendo|\bfirst\s?party/i] },
-  { id: "sony", name: "索尼", patterns: [/索尼|sony|playstation|ps[45]|sie/i] },
-  { id: "microsoft", name: "微软", patterns: [/微软|microsoft|\bxbox\b|动视暴雪|activision\s?blizzard|bungie/i] },
+  { id: "nintendo", name: "任天堂", patterns: [/任天堂|\bnintendo\b/i] },
+  { id: "sony", name: "索尼", patterns: [/索尼|\b(?:sony|playstation|ps[45]|bungie)\b/i, /\bSIE\b/] },
+  { id: "microsoft", name: "微软", patterns: [/微软|\b(?:microsoft|xbox|activision\s+blizzard)\b|动视暴雪/i] },
   { id: "ea", name: "EA", patterns: [/\bea\b|艺电|electronic\s?arts/i] },
   { id: "ubisoft", name: "育碧", patterns: [/育碧|ubisoft/i] },
   { id: "take-two", name: "Take-Two", patterns: [/take[ -]?two|rockstar|\b2k\s?games\b|zynga/i] },
@@ -133,7 +133,7 @@ export const IDENTITY_LEXICON: ReadonlyArray<{ id: string; name: string; pattern
   { id: "bandai-namco", name: "万代南梦宫", patterns: [/万代南梦宫|bandai\s?namco/i] },
   { id: "nexon", name: "Nexon", patterns: [/nexon|넥슨/i] },
   { id: "valve", name: "Valve / Steam", patterns: [/valve|\bv社\b|\bsteam\b/i] },
-  { id: "epic", name: "Epic Games", patterns: [/\bepic\b(?!\s*(games\s?(store|games\b))?)/i, /epic\s?games/i, /虚幻引擎|unreal\s?(engine)?\s*\b/i] },
+  { id: "epic", name: "Epic Games", patterns: [/\b(?:epic\s+games|unreal\s+engine)\b|\bepic\s*(?:商城|商店)|虚幻引擎/i] },
   { id: "meta", name: "Meta / Quest", patterns: [/\bmeta\b(?!\s*ai|superintelligence|platforms?\b)|\bquest\b|\boculus\b/i] },
 ];
 

@@ -1,9 +1,11 @@
 // JSON sources: plain JSON APIs, JSON embedded in HTML (script tags, window variables).
 import { credential } from "../config.ts";
+import { hasPicture } from "../content/cover.ts";
+import { sanitizeBody } from "../content/sanitize.ts";
 import { languageHeaders, requireOk } from "../lib/http-fetch.ts";
 import { JINA_PREFIX, jinaRead } from "../providers/jina.ts";
 import { fetchListing } from "./listing-fetch.ts";
-import { collapseWhitespace, stripTags } from "../lib/text.ts";
+import { collapseWhitespace, htmlBlockText, stripTags } from "../lib/text.ts";
 import { readPublicationDate, type PublicationDate } from "./dates.ts";
 import { FetchError, type Candidate, type SourceRow } from "./types.ts";
 
@@ -222,6 +224,10 @@ export async function fetchJsonList(source: SourceRow): Promise<Candidate[]> {
     const externalId = c.externalIdPath ? getPath(item, c.externalIdPath) : null;
     const summary = firstString(item, c.summaryPaths);
     const summaryIsBody = !c.detail?.bodyUrlSuffix && c.summaryIsBody === true && !!summary;
+    const rawBody = c.detail?.bodyUrlSuffix ? null : firstString(item, c.bodyHtmlPaths);
+    const bodyHtml = rawBody ? sanitizeBody(rawBody, url) : null;
+    const bodyText = htmlBlockText(bodyHtml);
+    const hasHtmlBody = !!bodyText || hasPicture(bodyHtml);
     const date = toDate(getPath(item, c.publishedAtPath), c.publishedAtUnit, c.publishedAtUtcOffset);
     out.push({
       url,
@@ -230,8 +236,9 @@ export async function fetchJsonList(source: SourceRow): Promise<Candidate[]> {
       ...date,
       ...(!linkedUrl && c.publishedAtForFallbackUrl === true && date.publishedAt ? { listingDatesOriginal: true } : {}),
       excerpt: summary ? collapseWhitespace(stripTags(summary)).slice(0, 2000) : null,
-      bodyText: summaryIsBody ? stripTags(summary!) : null,
-      bodyStatus: summaryIsBody ? "ok" : "pending",
+      ...(hasHtmlBody ? { bodyHtml } : {}),
+      bodyText: hasHtmlBody ? bodyText || null : summaryIsBody ? stripTags(summary!) : null,
+      bodyStatus: hasHtmlBody || summaryIsBody ? "ok" : "pending",
       raw: { externalId: externalId ?? null },
     });
   }
