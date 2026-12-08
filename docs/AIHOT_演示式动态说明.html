@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>AIHOT｜系统如何运转</title>
+<style>
+/* ============================================================
+   html-ppt · tokyo-night 主题 · 单文件离线版
+   ============================================================ */
+:root{
+  --bg:#1a1b26;
+  --bg-soft:#16161e;
+  --surface:#24283b;
+  --surface-2:#2f334d;
+  --border:rgba(192,202,245,.12);
+  --border-strong:rgba(192,202,245,.24);
+  --text-1:#c0caf5;
+  --text-2:#a9b1d6;
+  --text-3:#7f88b3;
+  --accent:#7aa2f7;
+  --accent-2:#bb9af7;
+  --accent-3:#7dcfff;
+  --good:#9ece6a;
+  --warn:#e0af68;
+  --bad:#f7768e;
+  --grad:linear-gradient(135deg,#7aa2f7,#bb9af7 55%,#f7768e);
+  --grad-cool:linear-gradient(135deg,#7dcfff,#7aa2f7 52%,#bb9af7);
+  --radius:14px;
+  --radius-sm:10px;
+  --radius-lg:22px;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+  --shadow-lg:0 30px 80px rgba(0,0,0,.5);
+  --font-sans:'Inter','Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,.8,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;height:100%}
+body{
+  margin:0;overflow:hidden;background:var(--bg);color:var(--text-1);
+  font-family:var(--font-sans);line-height:1.6;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 620px at 10% 6%,rgba(122,162,247,.15),transparent 62%),
+    radial-gradient(820px 620px at 92% 94%,rgba(187,154,247,.13),transparent 62%),
+    radial-gradient(680px 440px at 72% 8%,rgba(125,207,255,.08),transparent 60%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(192,202,245,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(192,202,245,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 38%,#000,transparent 78%);
+  mask-image:radial-gradient(ellipse at 50% 38%,#000,transparent 78%);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* ---------- deck / slide ---------- */
+.deck{position:relative;z-index:1;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:clamp(44px,7vh,82px) clamp(22px,6vw,92px) 92px;
+  opacity:0;pointer-events:none;transform:translateY(16px);
+  transition:opacity .45s var(--ease),transform .6s var(--ease);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(122,162,247,.4) transparent;
+}
+.slide::-webkit-scrollbar{width:6px}
+.slide::-webkit-scrollbar-thumb{background:rgba(122,162,247,.35);border-radius:99px}
+.slide.is-active{opacity:1;pointer-events:auto;transform:none}
+.slide-inner{
+  width:100%;max-width:1280px;margin:0 auto;
+  display:flex;flex-direction:column;flex:1 0 auto;min-height:0;
+}
+.slide-inner.center-y{justify-content:center}
+.slide-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+
+/* ---------- typography ---------- */
+.kicker{
+  display:flex;align-items:center;gap:10px;margin:0 0 18px;
+  font-family:var(--font-mono);font-size:12px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+}
+.kicker::before{content:"";width:24px;height:1px;background:var(--accent);opacity:.8}
+.h1{
+  font-size:clamp(46px,6vw,84px);line-height:1.04;letter-spacing:-.045em;
+  font-weight:800;margin:0 0 22px;max-width:1050px;
+}
+.h2{
+  font-size:clamp(32px,4.2vw,56px);line-height:1.1;letter-spacing:-.035em;
+  font-weight:700;margin:0 0 14px;max-width:1000px;
+}
+.h3{font-size:clamp(18px,1.5vw,21px);line-height:1.3;font-weight:650;margin:0 0 8px}
+.lede{
+  font-size:clamp(17px,1.45vw,21px);line-height:1.7;font-weight:350;
+  color:var(--text-2);max-width:78ch;margin:0;
+}
+.dim{color:var(--text-2)}
+.mono{font-family:var(--font-mono);font-size:.9em}
+.gradient-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.accent{color:var(--accent)}
+.violet{color:var(--accent-2)}
+.cyan{color:var(--accent-3)}
+.orange{color:var(--warn)}
+.green{color:var(--good)}
+.mt-s{margin-top:10px}.mt-m{margin-top:18px}.mt-l{margin-top:28px}
+.bottomline{margin-top:auto;padding-top:18px;font-size:11px;color:var(--text-3);line-height:1.5}
+
+/* ---------- primitives ---------- */
+.grid{display:grid;gap:16px;min-width:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card{
+  position:relative;min-width:0;padding:clamp(16px,1.6vw,22px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:linear-gradient(160deg,rgba(36,40,59,.92),rgba(26,28,42,.92));
+  box-shadow:var(--shadow);
+  transition:transform .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease);
+}
+.card:hover{transform:translateY(-2px);border-color:var(--border-strong);box-shadow:var(--shadow-lg)}
+.card p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.65}
+.card-accent{border-top:2px solid var(--accent)}
+.num{
+  font-family:var(--font-mono);font-size:10.5px;font-weight:700;
+  letter-spacing:.16em;color:var(--accent);margin-bottom:10px;
+}
+.tag{
+  display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:.05em;
+  padding:3px 8px;border-radius:999px;margin-bottom:10px;
+  background:rgba(122,162,247,.12);border:1px solid rgba(122,162,247,.24);color:var(--accent);
+}
+.tag.good{background:rgba(158,206,106,.1);border-color:rgba(158,206,106,.24);color:var(--good)}
+.tag.warn{background:rgba(224,175,104,.1);border-color:rgba(224,175,104,.24);color:var(--warn)}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 11px;
+  border:1px solid var(--border);border-radius:999px;
+  background:rgba(36,40,59,.6);color:var(--text-2);font-size:12px;white-space:nowrap;
+}
+.pill b{color:var(--text-1);font-weight:600}
+.rule{height:1px;background:linear-gradient(90deg,var(--border-strong),transparent);margin:22px 0}
+.callout{
+  margin-top:18px;padding:12px 16px;border-left:2px solid var(--warn);
+  border-radius:0 9px 9px 0;background:rgba(224,175,104,.06);
+  color:#e8d3b4;font-size:12.5px;line-height:1.65;
+}
+/* ---------- cover ---------- */
+.hero-mark{
+  font-family:var(--font-mono);font-size:clamp(64px,11vw,150px);line-height:.9;
+  font-weight:800;letter-spacing:-.07em;color:transparent;
+  -webkit-text-stroke:1px rgba(122,162,247,.4);
+  margin:0 0 clamp(18px,3vh,34px);
+}
+.cover-stats{
+  display:flex;flex-wrap:wrap;gap:clamp(18px,3vw,44px);
+  margin-top:clamp(20px,4vh,38px);padding-top:20px;border-top:1px solid var(--border);
+}
+.cover-stat b{
+  display:block;font-family:var(--font-mono);font-size:clamp(26px,3vw,38px);
+  line-height:1;color:var(--text-1);font-weight:700;
+}
+.cover-stat span{font-size:12px;color:var(--text-3);letter-spacing:.08em}
+
+/* ---------- agenda ---------- */
+.agenda{display:flex;flex-direction:column;margin-top:24px;border-top:1px solid var(--border)}
+.agenda-row{
+  display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;
+  align-items:baseline;padding:16px 4px;border-bottom:1px solid var(--border);
+}
+.agenda-row .n{font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:.1em}
+.agenda-row .t{font-size:clamp(16px,1.5vw,19px);font-weight:600}
+.agenda-row .d{font-family:var(--font-mono);font-size:11px;color:var(--text-3)}
+
+/* ---------- panel ---------- */
+.panel{
+  position:relative;min-width:0;padding:clamp(14px,1.8vw,20px);overflow:hidden;
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  background:linear-gradient(160deg,rgba(36,40,59,.75),rgba(22,22,30,.9));
+  box-shadow:var(--shadow);
+}
+.panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(192,202,245,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(192,202,245,.04) 1px,transparent 1px);
+  background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000,transparent 86%);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000,transparent 86%);
+}
+.panel-head{
+  position:relative;display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:16px;
+}
+.panel-title{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--text-2);text-transform:uppercase}
+.panel-hint{font-size:11px;color:var(--text-3)}
+
+/* ---------- architecture track ---------- */
+.arch-track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}
+.stage{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  min-height:96px;padding:14px;text-align:left;color:var(--text-1);
+  border:1px solid var(--border);border-radius:12px;background:rgba(26,28,42,.72);
+  opacity:.5;transition:opacity .35s,transform .35s,border-color .35s,box-shadow .35s;
+}
+.stage:hover{opacity:.82;transform:translateY(-2px)}
+.stage::after{
+  content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);
+  color:var(--text-3);font-size:14px;
+}
+.stage:last-child::after{display:none}
+.stage .s-id{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--accent)}
+.stage .s-name{font-size:14px;font-weight:700}
+.stage .s-desc{font-size:11px;line-height:1.5;color:var(--text-2)}
+.stage.is-on{
+  opacity:1;border-color:rgba(122,162,247,.65);
+  background:linear-gradient(150deg,rgba(122,162,247,.14),rgba(26,28,42,.9));
+  box-shadow:0 0 0 1px rgba(122,162,247,.25),0 14px 34px rgba(122,162,247,.12);
+}
+.arch-out{
+  position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:9px;
+  margin-top:18px;padding-top:16px;border-top:1px dashed var(--border-strong);
+}
+.arch-out-label{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;
+  color:var(--text-3);text-transform:uppercase;margin-right:4px;
+}
+.out-chip{
+  padding:6px 10px;border:1px solid var(--border);border-radius:8px;
+  background:rgba(26,28,42,.7);font-size:11.5px;color:var(--text-2);
+  opacity:.55;transition:opacity .3s,border-color .3s,background .3s;
+}
+.out-chip.is-on{
+  opacity:1;border-color:rgba(125,207,255,.5);color:var(--text-1);
+  background:rgba(125,207,255,.08);
+}
+.controls{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;
+  border:1px solid var(--border-strong);border-radius:8px;
+  background:rgba(36,40,59,.8);color:var(--text-1);font-size:12px;transition:.2s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:rgba(122,162,247,.16);border-color:rgba(122,162,247,.5);color:#dbe6ff}
+.status{margin-left:auto;font-size:11.5px;color:var(--text-3);min-height:1em}
+
+/* ---------- runtime lanes ---------- */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.lane{
+  position:relative;min-width:0;padding:18px 18px 18px 20px;
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:linear-gradient(160deg,rgba(36,40,59,.9),rgba(22,22,30,.9));
+  box-shadow:var(--shadow);
+}
+.lane::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;border-radius:2px;background:var(--accent)}
+.lane.web::before{background:var(--accent-3)}
+.lane.worker::before{background:var(--accent-2)}
+.lane-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lane-head b{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--accent)}
+.lane-head span{font-family:var(--font-mono);font-size:10px;color:var(--text-3)}
+.lane h3{font-size:17px;margin:0 0 4px}
+.lane .path{font-family:var(--font-mono);font-size:10.5px;color:var(--text-3);margin-bottom:12px}
+.lane .stack-item{
+  padding:8px 10px;border-radius:8px;background:rgba(26,28,42,.65);
+  font-size:11.5px;line-height:1.5;color:var(--text-2);margin-top:7px;
+}
+.lane .stack-item b{color:var(--text-1);font-weight:600}
+.lane .arrow{text-align:center;font-size:11px;color:var(--text-3);padding:4px 0}
+
+/* ---------- split + flow stepper ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:stretch;min-width:0}
+.flow{display:flex;flex-direction:column;align-items:center;padding:6px 0}
+.flow-node{
+  width:min(100%,400px);padding:10px 16px;text-align:center;
+  border:1px solid var(--border);border-radius:10px;
+  background:rgba(26,28,42,.75);color:var(--text-2);font-size:13px;
+  opacity:.5;transition:.3s;
+}
+.flow-node .small{display:block;margin-top:3px;font-size:10px;color:var(--text-3)}
+.flow-node:hover{opacity:.8}
+.flow-node.is-active{
+  opacity:1;border-color:var(--accent);color:var(--text-1);
+  background:rgba(122,162,247,.1);box-shadow:0 0 24px rgba(122,162,247,.12);
+}
+.flow-arrow{line-height:1;font-size:16px;color:var(--text-3);opacity:.4;padding:3px 0;transition:.3s}
+.flow-arrow.is-active{opacity:1;color:var(--accent);animation:bob 1.2s infinite}
+.flow-horizontal{flex-direction:row;align-items:stretch;justify-content:center;gap:0}
+.flow-horizontal .flow-node{
+  flex:1 1 0;width:auto;min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:2px;padding:11px 12px;text-align:left;
+}
+.flow-horizontal .flow-arrow{display:flex;align-items:center;padding:0 5px;font-size:14px}
+.flow-num{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--accent)}
+.flow-title{font-size:12.5px;font-weight:650;color:var(--text-1)}
+.steps.steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.steps.steps-grid .step{height:100%}
+.steps{display:flex;flex-direction:column;gap:7px;min-width:0}
+.step{
+  display:flex;gap:11px;align-items:flex-start;width:100%;padding:11px 12px;
+  text-align:left;color:inherit;border:1px solid var(--border);border-radius:10px;
+  background:rgba(26,28,42,.55);opacity:.45;transition:.25s;
+}
+.step:hover{opacity:.75}
+.step.is-active{opacity:1;border-color:rgba(122,162,247,.55);background:rgba(122,162,247,.08)}
+.step b{
+  display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:50%;
+  background:rgba(122,162,247,.16);color:var(--accent);
+  font-family:var(--font-mono);font-size:10px;
+}
+.step strong{display:block;font-size:12.5px}
+.step small{display:block;margin-top:3px;color:var(--text-2);font-size:11px;line-height:1.55}
+/* ---------- editorial pipeline ---------- */
+.pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:26px}
+.pipe-card{
+  position:relative;min-width:0;padding:16px;border:1px solid var(--border);
+  border-radius:12px;background:rgba(36,40,59,.8);
+}
+.pipe-card::after{content:"→";position:absolute;right:-18px;top:42%;color:var(--text-3)}
+.pipe-card:last-child::after{display:none}
+.pipe-card .idx{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--accent)}
+.pipe-card h3{font-size:15px;margin:8px 0 5px}
+.pipe-card p{font-size:11px;line-height:1.55;color:var(--text-2);margin:0}
+.meter-card{
+  margin-top:14px;padding:16px 18px;border:1px solid var(--border);
+  border-radius:12px;background:rgba(26,28,42,.6);
+}
+.meter-head{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--text-2)}
+.meter-head .mono{font-size:10px;color:var(--text-3)}
+.meter{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--text-3),var(--accent),var(--accent-2),var(--accent-3));opacity:.85;margin:12px 0 8px}
+.meter-labels{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--text-3)}
+
+/* ---------- publication hub ---------- */
+.hub{display:flex;flex-direction:column;align-items:center;margin-top:22px}
+.hub-core{
+  width:min(100%,560px);padding:18px 24px;text-align:center;
+  border:1px solid rgba(122,162,247,.5);border-radius:16px;
+  background:linear-gradient(150deg,rgba(122,162,247,.16),rgba(36,40,59,.9));
+  box-shadow:0 0 40px rgba(122,162,247,.12);
+}
+.hub-core .path{font-family:var(--font-mono);font-size:clamp(20px,2.4vw,28px);font-weight:700}
+.hub-core .desc{font-size:12px;color:var(--text-2);margin-top:5px}
+.hub-line{width:1px;height:20px;background:linear-gradient(var(--accent),transparent)}
+.hub-outputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.hub-chip{
+  display:flex;align-items:center;justify-content:center;min-height:44px;
+  padding:8px 10px;text-align:center;border:1px solid var(--border);border-radius:9px;
+  background:rgba(26,28,42,.75);font-size:11.5px;color:var(--text-2);transition:.2s;
+}
+.hub-chip:hover{border-color:var(--accent);color:var(--text-1)}
+
+/* ---------- customization layers ---------- */
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.layer{
+  min-width:0;padding:20px;border:1px solid var(--border);border-radius:16px;
+  background:linear-gradient(150deg,rgba(36,40,59,.9),rgba(22,22,30,.9));
+  box-shadow:var(--shadow);
+}
+.layer.site{border-top:2px solid var(--accent-3)}
+.layer.industry{border-top:2px solid var(--accent-2)}
+.layer .layer-id{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--accent)}
+.layer h3{font-size:clamp(20px,2vw,26px);margin:8px 0 6px}
+.layer .items{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.layer .items span{
+  padding:5px 8px;border:1px solid var(--border);border-radius:7px;
+  background:rgba(26,28,42,.6);font-size:10.5px;color:var(--text-2);
+}
+.decision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.decision div{padding:10px 12px;border:1px dashed var(--border-strong);border-radius:9px;font-size:11.5px;color:var(--text-2)}
+.decision b{color:var(--text-1)}
+
+/* ---------- calibration / kpi ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.kpi .big{
+  font-family:var(--font-mono);font-size:clamp(30px,3.4vw,44px);font-weight:700;
+  letter-spacing:-.04em;line-height:1;margin:8px 0 4px;color:var(--accent);
+}
+.kpi .big.violet{color:var(--accent-2)}
+.kpi .big.orange{color:var(--warn)}
+.kpi h3{font-size:16px;margin:0 0 4px}
+.kpi p{font-size:11.5px;line-height:1.55;color:var(--text-2);margin:0}
+
+/* ---------- guardrails ---------- */
+.valves{
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+  margin-top:18px;padding:12px 14px;border:1px dashed var(--border-strong);
+  border-radius:10px;background:rgba(26,28,42,.5);
+}
+.valves .v{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--warn);
+  padding:3px 7px;border-radius:5px;
+  background:rgba(224,175,104,.08);border:1px solid rgba(224,175,104,.2);
+}
+.valves .note{font-size:11px;color:var(--text-3);margin-left:auto}
+
+/* ---------- HUD ---------- */
+.hud{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 clamp(16px,3.5vw,44px);
+  background:linear-gradient(180deg,transparent,rgba(22,22,30,.94) 45%);
+  pointer-events:none;
+}
+.hud>*{pointer-events:auto}
+.hud-brand{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:var(--text-3);white-space:nowrap}
+.hud-brand b{color:var(--text-2);font-weight:600}
+.hud-nav{display:flex;align-items:center;gap:8px}
+.navbtn{
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid var(--border-strong);border-radius:8px;
+  background:rgba(36,40,59,.85);color:var(--text-1);transition:.2s;
+}
+.navbtn:hover{border-color:var(--accent);color:var(--accent)}
+#counter{font-family:var(--font-mono);font-size:11px;color:var(--text-2);min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:6px;height:6px;padding:0;border:0;border-radius:99px;background:var(--text-3);opacity:.55;transition:.25s}
+.dot.is-active{width:20px;background:var(--accent);opacity:1}
+.progress{position:fixed;left:0;right:0;bottom:0;height:2px;background:rgba(192,202,245,.08);z-index:31}
+.progress span{display:block;height:100%;width:0;background:var(--grad-cool);transition:width .35s var(--ease)}
+
+/* ---------- overview ---------- */
+.overview{
+  position:fixed;inset:0;z-index:60;display:none;padding:clamp(24px,4vw,52px);
+  background:rgba(12,13,20,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);overflow:auto;
+}
+.overview.open{display:block}
+.overview-head{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;margin:0 auto}
+.overview-head h2{font-size:clamp(24px,3vw,36px);margin:0}
+.overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1200px;margin:24px auto 0}
+.ov-thumb{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;
+  min-height:130px;padding:14px;text-align:left;color:var(--text-1);
+  border:1px solid var(--border);border-radius:12px;
+  background:linear-gradient(160deg,rgba(36,40,59,.95),rgba(22,22,30,.95));transition:.2s;
+}
+.ov-thumb:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ov-n{position:absolute;top:10px;left:12px;font-family:var(--font-mono);font-size:10px;color:var(--accent)}
+.ov-k{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;color:var(--text-3);text-transform:uppercase}
+.ov-t{font-size:15px;font-weight:650}
+
+/* ---------- animations ---------- */
+[data-anim]{opacity:0}
+.slide.is-active [data-anim="fade-up"]{animation:fadeUp .6s var(--ease) both;animation-delay:var(--d,0s)}
+.slide.is-active .stagger>*{animation:fadeUp .55s var(--ease) both}
+.slide.is-active .stagger>*:nth-child(1){animation-delay:.04s}
+.slide.is-active .stagger>*:nth-child(2){animation-delay:.1s}
+.slide.is-active .stagger>*:nth-child(3){animation-delay:.16s}
+.slide.is-active .stagger>*:nth-child(4){animation-delay:.22s}
+.slide.is-active .stagger>*:nth-child(5){animation-delay:.28s}
+.slide.is-active .stagger>*:nth-child(6){animation-delay:.34s}
+.slide.is-active .stagger>*:nth-child(7){animation-delay:.4s}
+.slide.is-active .stagger>*:nth-child(8){animation-delay:.46s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(3px)}}
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arch-track{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+  .hub-outputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .g2,.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split,.lanes,.layers{grid-template-columns:minmax(0,1fr)}
+  .flow-horizontal{overflow-x:auto;justify-content:flex-start;padding-bottom:4px}
+  .flow-horizontal .flow-node{flex:0 0 150px}
+  .steps.steps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arch-track{grid-template-columns:minmax(0,1fr);gap:34px}
+  .stage{min-height:0}
+  .stage::after{content:"↓";right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%)}
+  .pipeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 22px}
+  .pipe-card:nth-child(2)::after{display:none}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .decision{grid-template-columns:minmax(0,1fr)}
+  .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .slide{padding:24px 16px 82px}
+  .g2,.g3,.g4,.lanes,.layers,.pipeline,.hub-outputs{grid-template-columns:minmax(0,1fr)}
+  .flow-horizontal{display:none}
+  .steps.steps-grid{grid-template-columns:minmax(0,1fr)}
+  .h1{font-size:clamp(38px,12vw,56px)}
+  .h2{font-size:clamp(28px,8vw,40px)}
+  .lede{font-size:15px;line-height:1.65}
+  .hero-mark{font-size:clamp(56px,18vw,88px)}
+  .hud-brand,.dots{display:none}
+  .hud{height:54px;justify-content:center}
+  .status{margin-left:0;width:100%}
+  .arch-out{align-items:flex-start}
+  .pipe-card::after{display:none!important}
+  .agenda-row{grid-template-columns:40px minmax(0,1fr);gap:10px}
+  .agenda-row .d{grid-column:2;font-size:10px}
+  .cover-stats{gap:18px}
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:400px){
+  .overview-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- short desktop screens ---------- */
+@media (max-height:820px) and (min-width:901px){
+  .slide{padding-top:20px;padding-bottom:76px}
+  .kicker{margin-bottom:10px}
+  .h1{font-size:clamp(44px,5vw,68px)}
+  .h2{margin-bottom:8px}
+  .lede{line-height:1.5}
+  .hero-mark{font-size:clamp(56px,9vw,110px);margin-bottom:12px}
+  .cover-stats{margin-top:14px;padding-top:12px}
+  .card{padding:14px}
+  .grid{gap:12px}
+  .panel{padding:14px}
+  .panel-head{margin-bottom:10px}
+  .stage{min-height:84px;padding:10px}
+  .arch-out{margin-top:12px;padding-top:10px}
+  .controls{margin-top:8px}
+  .lanes{margin-top:14px}
+  .layers{margin-top:14px}
+  .pipeline{margin-top:16px}
+  .kpis{margin-top:14px}
+  .pipe-card{padding:13px}
+  .meter-card{margin-top:10px;padding:12px 14px}
+  .hub{margin-top:12px}
+  .hub-core{padding:12px 20px}
+  .hub-chip{min-height:36px}
+  .steps.steps-grid{margin-top:10px;gap:6px}
+  .step{padding:8px 10px}
+  .valves{margin-top:12px;padding:9px 12px}
+  .callout{margin-top:8px;padding:7px 12px}
+  .bottomline{padding-top:8px}
+}
+
+/* ---------- motion / print ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff;color:#111}
+  body::before,body::after,.hud,.progress,.overview{display:none!important}
+  .deck{height:auto;overflow:visible}
+  .slide{
+    position:relative;inset:auto;height:100vh;min-height:0;opacity:1!important;
+    transform:none!important;pointer-events:auto;overflow:hidden;page-break-after:always;
+    padding:18px 26px;
+  }
+  .slide-inner{max-width:none}
+  [data-anim],.stagger>*{opacity:1!important;animation:none!important}
+  .card,.panel,.lane,.layer,.pipe-card,.hub-core,.hub-chip,.stage{
+    background:#fff!important;color:#111!important;box-shadow:none!important;
+  }
+  .card p,.lede,.stage .s-desc,.pipe-card p{color:#333!important}
+  .gradient-text,.hero-mark{color:#111!important;background:none!important;-webkit-text-fill-color:#111!important}
+  .kicker,.accent,.cyan,.violet,.orange,.good,.warn{color:#111!important}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<!-- 01 · 封面 -->
+<section class="slide is-active" data-title="系统总览" data-kicker="AIHOT · SYSTEM EXPLAINER">
+  <div class="slide-bg"></div>
+  <div class="slide-inner center-y">
+    <p class="kicker" data-anim="fade-up">AIHOT · SYSTEM EXPLAINER</p>
+    <div class="hero-mark" data-anim="fade-up" style="--d:.06s">AIHOT</div>
+    <h1 class="h1" data-anim="fade-up" style="--d:.12s">让行业信息<br><span class="gradient-text">变成可读的判断</span></h1>
+    <p class="lede" data-anim="fade-up" style="--d:.18s">这不是一个简单的新闻聚合页。AIHOT 把信源接入、内容理解、事件归组与公开发布拆成清晰的处理链路，并用统一的公开读取层，向网页、RSS、API 与 MCP 提供结果。</p>
+    <div class="row mt-l" data-anim="fade-up" style="--d:.24s">
+      <span class="pill"><b>01</b> 系统架构</span>
+      <span class="pill"><b>02</b> 信源采集</span>
+      <span class="pill"><b>03</b> 行业定制</span>
+      <span class="pill">单文件 · 可离线打开</span>
+    </div>
+    <div class="cover-stats" data-anim="fade-up" style="--d:.3s">
+      <div class="cover-stat"><b>3</b><span>运行时进程</span></div>
+      <div class="cover-stat"><b>6</b><span>信源入口</span></div>
+      <div class="cover-stat"><b>1</b><span>公开读取层</span></div>
+      <div class="cover-stat"><b>0</b><span>读者触发的模型调用</span></div>
+    </div>
+    <p class="bottomline" data-anim="fade-up" style="--d:.36s">用图理解系统如何运转，而不是逐段阅读配置说明。</p>
+  </div>
+</section>
+
+<!-- 02 · 路线图 -->
+<section class="slide" data-title="路线图" data-kicker="AGENDA">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">AGENDA / 路线图</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">先看骨架，再看判断</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">五段内容，从进程边界一路走到行业迁移。每一页只回答一个问题，最后再回到三个最关键的结论。</p>
+    <div class="split mt-l">
+      <div class="agenda" data-anim="fade-up" style="--d:.18s">
+        <div class="agenda-row"><span class="n">01</span><span class="t">架构 · 谁在运行？</span><span class="d">API / Worker / Web</span></div>
+        <div class="agenda-row"><span class="n">02</span><span class="t">采集 · 内容从哪里来？</span><span class="d">六种信源入口</span></div>
+        <div class="agenda-row"><span class="n">03</span><span class="t">判断 · 什么值得读？</span><span class="d">预筛 / 评分 / 归组</span></div>
+        <div class="agenda-row"><span class="n">04</span><span class="t">发布 · 如何对外？</span><span class="d">一个 publication/</span></div>
+        <div class="agenda-row"><span class="n">05</span><span class="t">定制 · 怎么换行业？</span><span class="d">site / industry / modules</span></div>
+      </div>
+      <div class="card card-accent" data-anim="fade-up" style="--d:.24s;display:flex;flex-direction:column;justify-content:center">
+        <div class="num">HOW TO READ</div>
+        <h3>带着三个问题看</h3>
+        <p><b class="accent">边界</b> · 谁不能碰数据库？谁只在任务里调用模型？</p>
+        <p class="mt-s"><b class="violet">链路</b> · 一条资料在哪一步变成可读内容？</p>
+        <p class="mt-s"><b class="orange">配置</b> · 换行业时，哪些改 site，哪些改 industry？</p>
+      </div>
+    </div>
+    <p class="bottomline">阅读顺序：架构 → 采集 → 判断 → 发布 → 定制。</p>
+  </div>
+</section>
+<!-- 03 · 整体数据流 -->
+<section class="slide" data-title="整体数据流" data-kicker="01 / THE BIG PICTURE">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">01 / THE BIG PICTURE</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">一条主链路，多个信息出口</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">信息从不同信源进入，经采集、判断与归组后进入公开读取层。网页、RSS、API、MCP 等出口读取同一套公开结果。</p>
+    <div class="panel mt-m" data-anim="fade-up" style="--d:.18s">
+      <div class="panel-head">
+        <span class="panel-title">AIHOT CORE PIPELINE</span>
+        <span class="panel-hint">点击任一阶段查看说明</span>
+      </div>
+      <div class="arch-track">
+        <button class="stage" type="button" data-stage="0" aria-pressed="false">
+          <span class="s-id">01 · INPUT</span><span class="s-name">信源</span><span class="s-desc">RSS · 网页 · JSON<br>X · 公众号 · 外部</span>
+        </button>
+        <button class="stage" type="button" data-stage="1" aria-pressed="false">
+          <span class="s-id">02 · FETCH</span><span class="s-name">采集</span><span class="s-desc">判重 · 抓原文<br>正文提取与清洗</span>
+        </button>
+        <button class="stage" type="button" data-stage="2" aria-pressed="false">
+          <span class="s-id">03 · EDIT</span><span class="s-name">判断与写作</span><span class="s-desc">预筛 · 评分<br>标题摘要 · 结构化</span>
+        </button>
+        <button class="stage" type="button" data-stage="3" aria-pressed="false">
+          <span class="s-id">04 · GROUP</span><span class="s-name">事件归组</span><span class="s-desc">事件 · 热度<br>事件综述</span>
+        </button>
+        <button class="stage" type="button" data-stage="4" aria-pressed="false">
+          <span class="s-id">05 · PUBLISH</span><span class="s-name">公开读取层</span><span class="s-desc">publication/<br>统一范围与证据规则</span>
+        </button>
+      </div>
+      <div class="arch-out">
+        <span class="arch-out-label">PUBLIC OUTPUTS</span>
+        <span class="out-chip" data-out>网页</span>
+        <span class="out-chip" data-out>RSS</span>
+        <span class="out-chip" data-out>公开 API v1</span>
+        <span class="out-chip" data-out>MCP</span>
+        <span class="out-chip" data-out>日报 / 周报</span>
+        <span class="out-chip" data-out>llms.txt / sitemap</span>
+        <span class="out-chip" data-out>分享图</span>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="archPlay" type="button">▶ 播放数据流</button>
+        <button class="btn" id="archReset" type="button">重置</button>
+        <span class="status" id="archStatus" aria-live="polite">核心原则：所有公开出口共享 publication/。</span>
+      </div>
+    </div>
+    <div class="grid g3 stagger mt-m">
+      <div class="card"><div class="num">INPUT</div><h3>多类型信源</h3><p>每种来源使用对应读取器，不把 RSS、网页列表与外部推送混成一种抓法。</p></div>
+      <div class="card"><div class="num">PROCESS</div><h3>后台异步处理</h3><p>抓取、模型调用、归组与报告由 worker 任务执行；读者访问页面不触发模型。</p></div>
+      <div class="card"><div class="num">OUTPUT</div><h3>统一公开口径</h3><p>网页、RSS、API、MCP 等出口遵循同一公开范围、精选席位与事实证据条件。</p></div>
+    </div>
+    <p class="bottomline">主链路只有一条；出口可以很多，但读取规则只定义一次。</p>
+  </div>
+</section>
+
+<!-- 04 · 运行时架构 -->
+<section class="slide" data-title="运行时架构" data-kicker="01 / RUNTIME ARCHITECTURE">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">01 / RUNTIME ARCHITECTURE</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">三个进程，各司其职</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">API 负责接口，Worker 负责后台任务，Web 负责服务端渲染页面。业务逻辑集中在 backend，跨进程类型与常量放在 contracts。</p>
+    <div class="lanes stagger" style="margin-top:24px">
+      <div class="lane web">
+        <div class="lane-head"><b>01 · WEB</b><span>apps/web</span></div>
+        <h3>React Router SSR</h3>
+        <div class="path">只负责页面与交互</div>
+        <div class="stack-item"><b>HTTP 读取</b><br>只通过 API 获取数据</div>
+        <div class="stack-item"><b>不碰数据库</b><br>不直接持有模型密钥</div>
+      </div>
+      <div class="lane api">
+        <div class="lane-head"><b>02 · API</b><span>apps/api</span></div>
+        <h3>Fastify</h3>
+        <div class="path">对外接口与鉴权边界</div>
+        <div class="stack-item"><b>网站接口 · 公开 API</b><br>RSS · MCP · 后台</div>
+        <div class="stack-item"><b>图片代理</b><br>统一出口与缓存头</div>
+      </div>
+      <div class="lane worker">
+        <div class="lane-head"><b>03 · WORKER</b><span>apps/worker</span></div>
+        <h3>pg-boss 队列</h3>
+        <div class="path">后台任务与定时任务</div>
+        <div class="stack-item"><b>采集 · 模型分析</b><br>归组 · 热度</div>
+        <div class="stack-item"><b>日报 · 告警 · 清理</b><br>按计划执行，可暂停恢复</div>
+      </div>
+    </div>
+    <div class="grid g2 stagger mt-m">
+      <div class="card"><div class="num">SHARED BUSINESS</div><h3>packages/backend</h3><p>业务能力所在：sources、content、editorial、events、publication、reports、providers、notify、operations、admin。</p></div>
+      <div class="card"><div class="num">SHARED CONTRACTS</div><h3>packages/contracts</h3><p>前后端共用类型与常量；后台接口以 admin.ts 为准，任务载荷以 jobs/queue.ts 的 JobData 为准。</p></div>
+    </div>
+    <div class="callout" data-anim="fade-up" style="--d:.28s">关键边界：网页只读 API，不碰数据库；页面打开只读取已有结果，模型只在 worker 的任务中调用。</div>
+    <p class="bottomline">进程边界清楚，后面每一层的能力才有地方安放。</p>
+  </div>
+</section>
+<!-- 05 · 信源采集 -->
+<section class="slide" data-title="信源采集" data-kicker="02 / SOURCE ACQUISITION">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">02 / SOURCE ACQUISITION</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">采集不是一个爬虫，而是六种入口</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">在后台「信源」页新建、试抓、调频率、启停并查看失败原因。先按来源形态选读取器，再配置对应字段。</p>
+    <div class="grid g3 stagger mt-l">
+      <div class="card card-accent"><span class="tag good">无需 Key</span><h3 class="mono">rss</h3><p>RSS / Atom 博客、媒体、Substack 等。填写 feedUrl，可选摘要作为正文及分类过滤。</p></div>
+      <div class="card card-accent"><span class="tag">CSS 选择器</span><h3 class="mono">web_list</h3><p>没有 RSS 的新闻列表、博客列表、更新日志。配置 itemSelector、标题、链接、日期等选择器。</p></div>
+      <div class="card card-accent"><span class="tag">字段路径</span><h3 class="mono">json_list</h3><p>返回 JSON 的接口，例如 GitHub Releases。按字段路径映射标题、链接与时间。</p></div>
+      <div class="card card-accent"><span class="tag warn">按请求计费</span><h3 class="mono">x_search</h3><p>X 账号检索，使用 SocialData key，按请求计费。</p></div>
+      <div class="card card-accent"><span class="tag warn">按请求计费</span><h3 class="mono">mp_account</h3><p>微信公众号，使用极致了（Dajiala）key，按请求计费。</p></div>
+      <div class="card card-accent"><span class="tag">自有脚本</span><h3 class="mono">external</h3><p>外部脚本通过 POST /api/ingest/items 推送，走普通判重、精选和归组流程。</p></div>
+    </div>
+    <p class="bottomline">配置项以 packages/backend/src/sources/config-keys.ts 为准；不认识的配置项会被拒绝，不会静默退回通用解析。</p>
+  </div>
+</section>
+
+<!-- 06 · 采集分步演示 -->
+<section class="slide" data-title="采集分步演示" data-kicker="02 / INTERACTIVE WALKTHROUGH">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">02 / INTERACTIVE WALKTHROUGH</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">从「找到文章」到「进入文章库」</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">下面用网页列表 web_list 展示一次典型采集。点「下一步」，或直接点流程节点，观察每一环节。</p>
+    <div class="panel mt-s" data-anim="fade-up" style="--d:.18s">
+      <div class="panel-head">
+        <span class="panel-title">WEB_LIST · 采集过程</span>
+        <span class="panel-hint" id="flowCount" aria-live="polite">步骤 1 / 6</span>
+      </div>
+      <div class="flow flow-horizontal" id="flowCanvas">
+        <button class="flow-node is-active" type="button" data-flow="0" aria-pressed="true"><span class="flow-num">01</span><span class="flow-title">目标列表页</span><span class="small">请求列表 URL</span></button>
+        <div class="flow-arrow is-active">→</div>
+        <button class="flow-node" type="button" data-flow="1" aria-pressed="false"><span class="flow-num">02</span><span class="flow-title">itemSelector</span><span class="small">选中每条新闻</span></button>
+        <div class="flow-arrow">→</div>
+        <button class="flow-node" type="button" data-flow="2" aria-pressed="false"><span class="flow-num">03</span><span class="flow-title">提取字段</span><span class="small">链接 · 标题 · 日期</span></button>
+        <div class="flow-arrow">→</div>
+        <button class="flow-node" type="button" data-flow="3" aria-pressed="false"><span class="flow-num">04</span><span class="flow-title">过滤与规范化</span><span class="small">前缀 · 分类 · 噪声</span></button>
+        <div class="flow-arrow">→</div>
+        <button class="flow-node" type="button" data-flow="4" aria-pressed="false"><span class="flow-num">05</span><span class="flow-title">判重与入库</span><span class="small">合并重复链接</span></button>
+        <div class="flow-arrow">→</div>
+        <button class="flow-node" type="button" data-flow="5" aria-pressed="false"><span class="flow-num">06</span><span class="flow-title">后续处理</span><span class="small">正文 · 判断 · 归组</span></button>
+      </div>
+      <div class="controls">
+        <button class="btn" id="flowPrev" type="button">← 上一步</button>
+        <button class="btn primary" id="flowNext" type="button">下一步 →</button>
+        <button class="btn" id="flowAuto" type="button">自动播放</button>
+      </div>
+    </div>
+    <div class="steps steps-grid stagger" id="flowSteps" data-anim="fade-up" style="--d:.24s">
+      <button class="step is-active" type="button" data-step="0"><b>1</b><span><strong>请求列表页</strong><small>读取列表页面；如果是 JS 渲染，可按需启用 Jina Reader 渲染（按次计费）。</small></span></button>
+      <button class="step" type="button" data-step="1"><b>2</b><span><strong>定位每条新闻</strong><small>itemSelector 应选中每条新闻，而不是包住所有新闻的总容器。</small></span></button>
+      <button class="step" type="button" data-step="2"><b>3</b><span><strong>抽取链接、标题、日期</strong><small>在每个条目内部找字段；链接取 href，标题取节点文字。</small></span></button>
+      <button class="step" type="button" data-step="3"><b>4</b><span><strong>执行采集过滤</strong><small>预览与正式采集共用过滤：地址前缀、分类、噪声词、地址改写、publishedAfter。</small></span></button>
+      <button class="step" type="button" data-step="4"><b>5</b><span><strong>合并重复并入库</strong><small>重复链接合并；随后进入正文提取与清洗流程。</small></span></button>
+      <button class="step" type="button" data-step="5"><b>6</b><span><strong>交给后台流水线</strong><small>预览只显示前 20 条结果，不等于完成正文补齐、精选与公开发布。</small></span></button>
+    </div>
+    <div class="callout" data-anim="fade-up" style="--d:.3s">重要边界：抓取默认拒绝内网地址；不要把绕过反爬当成系统能力。优先使用官方 RSS/API 或获授权的外部采集，再通过 external 推送。</div>
+    <p class="bottomline">预览验证的是「能不能抓对」，不是「内容是否已经可以发布」。</p>
+  </div>
+</section>
+<!-- 07 · 判断与写作 -->
+<section class="slide" data-title="判断与写作" data-kicker="02 / EDITORIAL INTELLIGENCE">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">02 / EDITORIAL INTELLIGENCE</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">原始资料如何变成「值得读的内容」</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">内容处理不是简单摘要。它先判断行业相关性，再按行业标准评分，随后生成结构化内容并进入事件归组。</p>
+    <div class="pipeline stagger">
+      <div class="pipe-card"><div class="idx">01 · PREFILTER</div><h3>预筛</h3><p>判断是不是这个行业的事。宽召回，只拦明显无关的资料。</p></div>
+      <div class="pipe-card"><div class="idx">02 · SCORE</div><h3>精选评分</h3><p>按 0–100 分标准衡量价值；不同信源 tier 有不同门槛。</p></div>
+      <div class="pipe-card"><div class="idx">03 · UNDERSTAND</div><h3>理解与结构化</h3><p>生成中文标题、答案先行摘要、推荐理由、分类标签与事实结构。</p></div>
+      <div class="pipe-card"><div class="idx">04 · GROUP</div><h3>事件归组</h3><p>识别同一事件、后续进展或不同事件，判断是否有新增信息。</p></div>
+    </div>
+    <div class="meter-card" data-anim="fade-up" style="--d:.2s">
+      <div class="meter-head"><span>0–100 分的阅读方向</span><span class="mono">不同 tier 使用不同入选门槛</span></div>
+      <div class="meter"></div>
+      <div class="meter-labels"><span>噪声</span><span>弱相关</span><span>相关</span><span>重要</span><span>必读</span></div>
+    </div>
+    <div class="grid g2 stagger mt-m">
+      <div class="card"><div class="num">SOURCE QUALITY</div><h3>信源分级参与判断</h3><p><b>T1</b> 官方一手；<b>T1_5</b> 官方账号与准官方；<b>T2</b> 媒体与个人；<b>EXCLUDE_MP</b> 不参与精选。不同分级有不同入选门槛。</p></div>
+      <div class="card"><div class="num">PARTICIPATION MODE</div><h3>信源参与方式</h3><p><b>editorial</b> 进精选和全部动态；<b>hot_signal</b> 只作热度证据；<b>isolated</b> 不进任何公开页面。</p></div>
+    </div>
+    <div class="callout" data-anim="fade-up" style="--d:.3s">行业判断经验主要写在 industry/prompts/：预筛、评分标准、内容理解、结构化、事件归组等提示词分别维护。</div>
+    <p class="bottomline">评分不是给文章打一个绝对分数，而是在同一行业标准下做可比较的选择。</p>
+  </div>
+</section>
+
+<!-- 08 · 统一发布出口 -->
+<section class="slide" data-title="统一发布出口" data-kicker="03 / ONE PUBLICATION LAYER">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">03 / ONE PUBLICATION LAYER</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">多个出口，只有一个公开口径</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">所有面向读者与机器的公开出口，都读取 packages/backend/src/publication/。公开范围、精选席位与事实证据条件集中定义，避免不同出口各自解释规则。</p>
+    <div class="hub" data-anim="fade-up" style="--d:.18s">
+      <div class="hub-core">
+        <div class="path">publication/</div>
+        <div class="desc">scope · 公开范围 · 精选席位 · 事实证据</div>
+      </div>
+      <div class="hub-line"></div>
+      <div class="hub-outputs">
+        <div class="hub-chip">网页</div>
+        <div class="hub-chip">RSS</div>
+        <div class="hub-chip">公开 API v1</div>
+        <div class="hub-chip">MCP</div>
+        <div class="hub-chip">日报 / 周报</div>
+        <div class="hub-chip">月报</div>
+        <div class="hub-chip">llms.txt / sitemap</div>
+        <div class="hub-chip">分享图</div>
+      </div>
+    </div>
+    <div class="grid g3 stagger mt-m">
+      <div class="card"><div class="num">WITHDRAW</div><h3>撤回与许可</h3><p>新增出口也遵循当前撤回规则与全文许可；来源是否允许展示全文由 site_fulltext 决定，默认只展示摘要。</p></div>
+      <div class="card"><div class="num">CACHE</div><h3>缓存生命周期</h3><p>缓存不能延长旧内容寿命；可变内容到期重新验证，MCP HTTP 响应使用 no-store。</p></div>
+      <div class="card"><div class="num">ANONYMITY</div><h3>公开内容匿名</h3><p>管理员与访客看到的公开内容一致；读者收藏、已读状态保存在浏览器。</p></div>
+    </div>
+    <p class="bottomline">出口可以新增，但不要新增一套公开规则；所有读取都回到 publication/。</p>
+  </div>
+</section>
+<!-- 09 · 行业定制 -->
+<section class="slide" data-title="行业定制" data-kicker="04 / INDUSTRY CUSTOMIZATION">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">04 / INDUSTRY CUSTOMIZATION</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">换行业，主要改配置层</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">AIHOT 将「站点身份」和「行业判断」分开。品牌、页面与站名归 site；分类、信源、提示词和门槛归 industry。独有功能再用 modules 扩展。</p>
+    <div class="layers stagger">
+      <div class="layer site">
+        <div class="layer-id">LAYER A · SITE</div>
+        <h3>站点身份层</h3>
+        <p class="dim">这个站叫什么、长什么样、如何对外表达。</p>
+        <div class="items">
+          <span>site/site.ts · 站名文案</span><span>site/brand/ · Logo</span><span>site/pages/ · 条款页</span>
+          <span>site/public/ · 固定文件</span><span>site/models.ts · 模型选择</span><span>site/modules/ · 模块清单</span>
+        </div>
+      </div>
+      <div class="layer industry">
+        <div class="layer-id">LAYER B · INDUSTRY</div>
+        <h3>行业知识层</h3>
+        <p class="dim">什么重要、什么是噪声、应该监控哪些来源。</p>
+        <div class="items">
+          <span>taxonomy.ts · 分类标签</span><span>topics.json · 主题目录</span><span>sources.json · 示范信源</span>
+          <span>prompts/ · 精选标准</span><span>selection.ts · 门槛校准</span><span>wording.ts · 用词规则</span>
+        </div>
+      </div>
+    </div>
+    <div class="decision" data-anim="fade-up" style="--d:.24s">
+      <div><b class="cyan">站名 / 品牌 / 页面</b><br>改 site</div>
+      <div><b class="violet">分类 / 信源 / 提示词</b><br>改 industry</div>
+      <div><b class="orange">只有这个站要的功能</b><br>放进 modules</div>
+    </div>
+    <div class="callout" data-anim="fade-up" style="--d:.3s">模块 modules/：框架本身不带某个站独有的功能。每个功能独立成包，拥有自己的后端、接口、页面、样式、迁移与测试，通过 site/modules/ 清单启用。</div>
+    <p class="bottomline">先改站点的「我是谁」，再改行业的「什么重要」，最后才写独有功能。</p>
+  </div>
+</section>
+
+<!-- 10 · 行业校准 -->
+<section class="slide" data-title="行业校准" data-kicker="04 / CALIBRATION">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">04 / CALIBRATION</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">真正决定质量的是行业标准</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">换行业后不能只替换站名和信源。要把「什么值得选」写进提示词，再用人工标注样本校准门槛。</p>
+    <div class="kpis stagger">
+      <div class="card kpi"><div class="num">01 / DEFINE</div><div class="big">100–200</div><h3>建立人工样本</h3><p>从目标信源中抽取资料，人工标注「该选 / 不该选」，保存为 .data/gold.jsonl。</p></div>
+      <div class="card kpi"><div class="num">02 / EVALUATE</div><div class="big violet">P / R</div><h3>运行评测</h3><p>执行 scripts/eval-selection.ts，观察准确率、查准率、查全率及不同门槛下的结果。</p></div>
+      <div class="card kpi"><div class="num">03 / TUNE</div><div class="big orange">迭代</div><h3>修正提示词与门槛</h3><p>在 SelectBench 中检查误判，回到行业评分提示词或门槛调整，再重复评测。</p></div>
+    </div>
+    <div class="panel mt-m" data-anim="fade-up" style="--d:.2s">
+      <div class="panel-head"><span class="panel-title">MIGRATION ORDER</span><span class="panel-hint">先定义判断，再调系统参数</span></div>
+      <div class="pipeline" style="margin-top:0">
+        <div class="pipe-card"><div class="idx">A</div><h3>行业分类</h3><p>定义类别、实体、标签、主题</p></div>
+        <div class="pipe-card"><div class="idx">B</div><h3>行业提示词</h3><p>定义价值、噪声与写作方式</p></div>
+        <div class="pipe-card"><div class="idx">C</div><h3>信源与分级</h3><p>明确一手、准官方、媒体等角色</p></div>
+        <div class="pipe-card"><div class="idx">D</div><h3>样本校准</h3><p>基于人工标注评估门槛</p></div>
+      </div>
+    </div>
+    <p class="bottomline">门槛不是拍脑袋定的数字；它来自你标注过的样本和你愿意接受的误判。</p>
+  </div>
+</section>
+<!-- 11 · 安全与成本控制 -->
+<section class="slide" data-title="安全与成本控制" data-kicker="05 / GUARDRAILS">
+  <div class="slide-inner">
+    <p class="kicker" data-anim="fade-up">05 / GUARDRAILS</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">让系统可控地运行</h2>
+    <p class="lede" data-anim="fade-up" style="--d:.12s">采集与模型能力都带有开关、预算与审计边界。系统优先保证可追溯、可暂停、可恢复，而不是无条件抓取与调用。</p>
+    <div class="valves" data-anim="fade-up" style="--d:.18s">
+      <span class="v">COLLECT_ENABLED</span>
+      <span class="v">MODEL_CALLS_ENABLED</span>
+      <span class="v">FEISHU_*_ENABLED</span>
+      <span class="v">DINGTALK_CONTENT_PUSH_ENABLED</span>
+      <span class="v">INDEXNOW_SUBMIT_ENABLED</span>
+      <span class="v">BAIDU_PUSH_ENABLED</span>
+      <span class="note">只有设为 true 才打开</span>
+    </div>
+    <div class="grid g3 stagger mt-m">
+      <div class="card"><span class="tag">COST</span><h3>付费请求回执</h3><p>模型、X、公众号、Jina 等付费请求先记回执，结果先存再用；重启或重试时复用结果，避免重复付费。</p></div>
+      <div class="card"><span class="tag">BUDGET</span><h3>预算熔断</h3><p>每个付费服务有每分钟、每小时、每天的上限，超过就暂停。</p></div>
+      <div class="card"><span class="tag">SWITCH</span><h3>功能安全阀</h3><p>采集、模型调用、推送与搜索引擎提交由环境变量开关控制；只有设为 true 才打开。</p></div>
+      <div class="card"><span class="tag">NETWORK</span><h3>网络边界</h3><p>抓取默认不连内网地址；内网白名单仅对指定订阅/列表地址生效，跳转、详情页和图片仍受原规则约束。</p></div>
+      <div class="card"><span class="tag">CONTENT</span><h3>旧文不刷屏</h3><p>首次发现已发布超过 48 小时的资料、首次导入存量与回灌内容按原文时间归档，不进入「今天」也不推送。</p></div>
+      <div class="card"><span class="tag">TRACE</span><h3>来源可追溯</h3><p>每条精选链接原文；全文展示与全文 RSS 转载均受信源许可配置约束。</p></div>
+    </div>
+    <p class="bottomline">安全阀默认关闭；这不是限制能力，而是让能力可以被随时停下来。</p>
+  </div>
+</section>
+
+<!-- 12 · 总结 -->
+<section class="slide" data-title="总结" data-kicker="06 / TAKEAWAYS">
+  <div class="slide-inner center-y">
+    <p class="kicker" data-anim="fade-up">06 / TAKEAWAYS</p>
+    <h2 class="h2" data-anim="fade-up" style="--d:.06s">理解 AIHOT，只要抓住三个问题</h2>
+    <div class="grid g3 stagger mt-l">
+      <div class="card card-accent"><div class="num">01 · HOW IT RUNS</div><div class="bigstat accent" style="font-family:var(--font-mono);font-size:clamp(24px,2.6vw,34px);font-weight:700;margin:6px 0">架构</div><h3>谁负责什么？</h3><p>API、Worker、Web 分工；backend 承载业务；publication 统一公开读取。</p></div>
+      <div class="card card-accent"><div class="num">02 · HOW IT KNOWS</div><div class="bigstat violet" style="font-family:var(--font-mono);font-size:clamp(24px,2.6vw,34px);font-weight:700;margin:6px 0">采集与判断</div><h3>内容从哪里来？</h3><p>六种信源入口；内容经过预筛、评分、结构化与事件归组。</p></div>
+      <div class="card card-accent"><div class="num">03 · HOW IT CHANGES</div><div class="bigstat orange" style="font-family:var(--font-mono);font-size:clamp(24px,2.6vw,34px);font-weight:700;margin:6px 0">行业定制</div><h3>如何迁移到新行业？</h3><p>site 定义站点身份；industry 定义行业知识；modules 承载独有功能。</p></div>
+    </div>
+    <div class="rule"></div>
+    <p class="lede" data-anim="fade-up" style="--d:.26s">AIHOT 的核心不是「抓得多」，而是把<strong class="accent">来源、判断、证据、发布</strong>组织成一条可维护、可校准、可追溯的流水线。</p>
+    <div class="row mt-m" data-anim="fade-up" style="--d:.32s">
+      <span class="pill">← → 翻页</span>
+      <span class="pill">Space 下一页</span>
+      <span class="pill">F 全屏</span>
+      <span class="pill">O 总览</span>
+      <span class="pill">Esc 退出</span>
+    </div>
+    <p class="bottomline" data-anim="fade-up" style="--d:.38s">内容依据：docs/architecture.md · docs/sources.md · docs/customize.md</p>
+  </div>
+</section>
+</div>
+<div class="hud" id="hud">
+  <div class="hud-brand"><b>AIHOT</b> / SYSTEM EXPLAINER</div>
+  <div class="dots" id="dots"></div>
+  <div class="hud-nav">
+    <button class="navbtn" id="prev" type="button" aria-label="上一页">←</button>
+    <span id="counter">01 / 12</span>
+    <button class="navbtn" id="next" type="button" aria-label="下一页">→</button>
+  </div>
+</div>
+<div class="progress"><span id="progress"></span></div>
+<div class="overview" id="overview" role="dialog" aria-modal="true" aria-label="幻灯片总览">
+  <div class="overview-head">
+    <div><p class="kicker">OVERVIEW</p><h2>幻灯片总览</h2></div>
+    <button class="navbtn" id="overviewClose" type="button" aria-label="关闭总览">✕</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const overview = document.getElementById('overview');
+  const overviewGrid = document.getElementById('overviewGrid');
+  const total = slides.length;
+  let index = 0;
+  let archTimer = null;
+  let flowTimer = null;
+
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---------- 圆点与总览缩略图 ---------- */
+  slides.forEach((slide, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', `第 ${i + 1} 页：${slide.dataset.title || ''}`);
+    dot.addEventListener('click', () => go(i));
+    dots.append(dot);
+
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'ov-thumb';
+    thumb.innerHTML =
+      `<span class="ov-n">${pad(i + 1)}</span>` +
+      `<span class="ov-k">${slide.dataset.kicker || ''}</span>` +
+      `<span class="ov-t">${slide.dataset.title || ''}</span>`;
+    thumb.addEventListener('click', () => { closeOverview(); go(i); });
+    overviewGrid.append(thumb);
+  });
+
+  /* ---------- 自动播放控制 ---------- */
+  function stopArch() {
+    if (archTimer) { clearInterval(archTimer); archTimer = null; }
+  }
+  function stopFlow() {
+    if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
+    const auto = document.getElementById('flowAuto');
+    if (auto) auto.textContent = '自动播放';
+  }
+  function stopAuto() { stopArch(); stopFlow(); }
+
+  /* ---------- 翻页 ---------- */
+  function go(n, opts = {}) {
+    const next = Math.max(0, Math.min(total - 1, n));
+    index = next;
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle('is-active', active);
+      slide.classList.toggle('is-prev', i < index);
+      slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      if ('inert' in slide) slide.inert = !active;
+      if (active) slide.scrollTop = 0;
+    });
+    [...dots.children].forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+    counter.textContent = `${pad(index + 1)} / ${pad(total)}`;
+    progress.style.width = `${((index + 1) / total) * 100}%`;
+    if (opts.reset !== false) stopAuto();
+    if (!opts.silent) {
+      try { history.replaceState(null, '', `#${index + 1}`); } catch (_) {}
+    }
+  }
+
+  document.getElementById('prev')?.addEventListener('click', () => go(index - 1));
+  document.getElementById('next')?.addEventListener('click', () => go(index + 1));
+
+  slides.forEach(slide => slide.addEventListener('click', e => {
+    if (!slide.classList.contains('is-active')) return;
+    if (e.target.closest('button,a,input,textarea,select,label,[role="button"],.card,.panel,.lane,.layer,.agenda-row')) return;
+    const empty = e.target === slide || e.target.classList.contains('slide-bg') || e.target.classList.contains('slide-inner');
+    if (empty) go(index + (e.clientX < window.innerWidth / 2 ? -1 : 1));
+  }));
+
+  /* ---------- 键盘 ---------- */
+  document.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const key = e.key;
+    if (key === 'ArrowRight' || key === 'PageDown') { e.preventDefault(); go(index + 1); }
+    else if (key === 'ArrowLeft' || key === 'PageUp') { e.preventDefault(); go(index - 1); }
+    else if (key === ' ') {
+      if (t && t.closest && t.closest('button')) return;
+      e.preventDefault(); go(index + 1);
+    }
+    else if (key === 'Home') { e.preventDefault(); go(0); }
+    else if (key === 'End') { e.preventDefault(); go(total - 1); }
+    else if (key.toLowerCase() === 'f') { toggleFullscreen(); }
+    else if (key.toLowerCase() === 'o') { e.preventDefault(); toggleOverview(); }
+    else if (key === 'Escape') { closeOverview(); }
+  });
+
+  /* ---------- 全屏 / 总览 ---------- */
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.();
+  }
+  function openOverview() {
+    overview.classList.add('open');
+    document.getElementById('overviewClose')?.focus();
+  }
+  function closeOverview() {
+    overview.classList.remove('open');
+  }
+  function toggleOverview() {
+    if (overview.classList.contains('open')) closeOverview();
+    else openOverview();
+  }
+  document.getElementById('overviewClose')?.addEventListener('click', closeOverview);
+  overview.addEventListener('click', e => {
+    if (e.target === overview) closeOverview();
+  });
+
+  /* ---------- 触屏滑动 ---------- */
+  let touchX = 0, touchY = 0, touching = false;
+  deck.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { touching = false; return; }
+    touching = true;
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  deck.addEventListener('touchend', e => {
+    if (!touching || !e.changedTouches.length) return;
+    touching = false;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      go(index + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  /* ---------- 数据流动画 ---------- */
+  const stages = [...document.querySelectorAll('[data-stage]')];
+  const outs = [...document.querySelectorAll('[data-out]')];
+  const archStatus = document.getElementById('archStatus');
+  const archCopy = [
+    '多源输入：RSS、网页、JSON、X、公众号与外部推送。',
+    '采集阶段：判重、抓原文、正文提取与清洗。',
+    '编辑阶段：预筛、评分、标题摘要与结构化。',
+    '事件层：事件归组、热度与事件综述。',
+    '统一公开读取层：集中定义公开范围、精选席位与事实证据。',
+    '多个出口消费同一公开口径，不各自实现发布规则。'
+  ];
+  const archDefault = '核心原则：所有公开出口共享 publication/。';
+
+  function archSet(n) {
+    const step = Math.max(-1, Math.min(stages.length, n));
+    stages.forEach((el, i) => {
+      const on = i <= step;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-pressed', String(i === step));
+    });
+    outs.forEach(el => el.classList.toggle('is-on', step >= stages.length));
+    archStatus.textContent = step < 0 ? archDefault : (archCopy[step] || archDefault);
+    return step;
+  }
+
+  document.getElementById('archPlay')?.addEventListener('click', () => {
+    stopArch();
+    let step = 0;
+    archSet(0);
+    archTimer = setInterval(() => {
+      step += 1;
+      archSet(step);
+      if (step >= stages.length) stopArch();
+    }, 950);
+  });
+  document.getElementById('archReset')?.addEventListener('click', () => {
+    stopArch();
+    archSet(-1);
+  });
+  stages.forEach((el, i) => el.addEventListener('click', () => {
+    stopArch();
+    archSet(i);
+  }));
+
+  /* ---------- 采集分步 ---------- */
+  const flowNodes = [...document.querySelectorAll('[data-flow]')];
+  const flowArrows = [...document.querySelectorAll('.flow-arrow')];
+  const flowSteps = [...document.querySelectorAll('[data-step]')];
+  const flowCount = document.getElementById('flowCount');
+  const flowAuto = document.getElementById('flowAuto');
+  let flowIndex = 0;
+
+  function flowSet(n) {
+    flowIndex = Math.max(0, Math.min(flowNodes.length - 1, n));
+    flowNodes.forEach((el, i) => {
+      const on = i === flowIndex;
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-pressed', String(on));
+    });
+    flowArrows.forEach((el, i) => el.classList.toggle('is-active', i < flowIndex));
+    flowSteps.forEach((el, i) => {
+      const on = i === flowIndex;
+      el.classList.toggle('is-active', on);
+      el.setAttribute('aria-pressed', String(on));
+    });
+    flowCount.textContent = `步骤 ${flowIndex + 1} / ${flowNodes.length}`;
+  }
+
+  document.getElementById('flowNext')?.addEventListener('click', () => { stopFlow(); flowSet(flowIndex + 1); });
+  document.getElementById('flowPrev')?.addEventListener('click', () => { stopFlow(); flowSet(flowIndex - 1); });
+  flowAuto?.addEventListener('click', () => {
+    if (flowTimer) { stopFlow(); return; }
+    if (flowIndex >= flowNodes.length - 1) flowSet(0);
+    flowAuto.textContent = '暂停播放';
+    flowTimer = setInterval(() => {
+      if (flowIndex >= flowNodes.length - 1) { stopFlow(); return; }
+      flowSet(flowIndex + 1);
+    }, 1250);
+  });
+  [...flowNodes, ...flowSteps].forEach(el => {
+    const n = Number(el.dataset.flow ?? el.dataset.step);
+    el.addEventListener('click', () => { stopFlow(); flowSet(n); });
+  });
+
+  /* ---------- hash 深链 ---------- */
+  function hashIndex() {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    return Number.isFinite(n) ? n - 1 : 0;
+  }
+  window.addEventListener('hashchange', () => {
+    const n = hashIndex();
+    if (n !== index) go(n, { silent: true });
+  });
+
+  /* ---------- 初始化 ---------- */
+  go(hashIndex(), { silent: true, reset: false });
+  archSet(-1);
+  flowSet(0);
+})();
+</script>
+</body>
+</html>
