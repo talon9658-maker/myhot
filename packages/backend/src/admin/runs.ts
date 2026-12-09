@@ -8,12 +8,14 @@ import { audit } from "../audit.ts";
 import { failureGroupSql, requeueFailed } from "../jobs/content.ts";
 import { groupingOverview, waitingSelectedNews } from "../operations/grouping.ts";
 import { awaitingRelease } from "../providers/receipts.ts";
+import { browsedCondition, selectedCondition } from "../publication/scope.ts";
 
 const STALE_HEARTBEAT_MS = 3 * 60_000;
 
 type Runs = BeforeJson<AdminRuns>;
 
 export async function runsOverview(): Promise<Runs> {
+  const now = new Date();
   const [
     heartbeats,
     latest,
@@ -26,6 +28,7 @@ export async function runsOverview(): Promise<Runs> {
     deliveries,
     errors,
     ingest,
+    [pipeline],
     grouping,
     [retrying],
   ] = await Promise.all([
@@ -73,27 +76,35 @@ export async function runsOverview(): Promise<Runs> {
              (array_agg(id ORDER BY discovered_at DESC))[1] AS example
       FROM articles WHERE processing_state = 'failed' AND discovered_at > now() - interval '30 days' GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 20`,
     sql<Runs["ingest"]>`SELECT client, kind, status, left(error, 200) AS error, summary, created_at FROM ingest_events ORDER BY created_at DESC, id DESC LIMIT 20`,
+    sql<Runs["pipeline"][]>`
+      SELECT
+        (SELECT count(*)::int FROM articles WHERE discovered_at > now() - interval '24 hours') AS "newToday",
+        (SELECT count(*)::int FROM articles WHERE processing_state = 'new') AS "pendingAnalysis",
+        (SELECT count(*)::int FROM articles WHERE processing_state = 'failed' AND discovered_at > now() - interval '30 days') AS "failedAnalysis",
+        (SELECT count(*)::int FROM publications p WHERE ${selectedCondition(now)}) AS "selected",
+        (SELECT count(*)::int FROM publications p WHERE ${browsedCondition(now)}) AS "published",
+        (SELECT max(discovered_at) FROM articles) AS "latestDiscovered"`,
     waitingSelectedNews(),
     // Articles waiting to retry after a passing provider problem (they are not failed).
     sql<{ n: number; next: Date | null }[]>`
       SELECT count(*)::int AS n, min(processing_retry_at) AS next FROM articles WHERE processing_state = 'new' AND processing_attempts > 0`,
   ]);
-  const now = Date.now();
   return {
-    checkedAt: new Date(now).toISOString(),
+    checkedAt: now.toISOString(),
     processes: heartbeats.map((h) => ({
       role: h.role,
       ...h.value,
       at: h.updated_at,
-      alive: now - h.updated_at.getTime() < STALE_HEARTBEAT_MS,
+      alive: now.getTime() - h.updated_at.getTime() < STALE_HEARTBEAT_MS,
     })),
     jobs: latest,
     timeline,
     queues,
     failedJobs,
-    grouping: groupingOverview(grouping, now),
+    grouping: groupingOverview(grouping, now.getTime()),
     lagging,
     receipts: { counts: Object.fromEntries(receipts.map((r) => [r.status, r.n])), issues: receiptIssues },
+    pipeline: pipeline ?? { newToday: 0, pendingAnalysis: 0, failedAnalysis: 0, selected: 0, published: 0, latestDiscovered: null },
     deliveries,
     errors,
     retrying: { count: retrying?.n ?? 0, next: retrying?.next ?? null },

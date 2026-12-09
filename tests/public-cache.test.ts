@@ -21,7 +21,8 @@ before(async () => {
   id = (await upsertMaterial({ sourceId:T, url:`https://example.com/${T}`,title:'公开缓存示例',
     bodyText:'允许公开的正文。'.repeat(50),bodyStatus:'ok',via:'fetch',publishedAt:minuteAgo,discoveredAt:minuteAgo })).articleId;
   await sql`INSERT INTO analyses(article_id,input_revision,origin,relevance,category,title_zh,summary_zh,score,selected)
-    VALUES(${id},1,'rule','pass','ai-models','公开缓存示例','公开缓存摘要',90,true)`;
+    VALUES(${id},1,'rule','pass','cn-industry','公开缓存示例','公开缓存摘要',90,true)`;
+  await sql`UPDATE articles SET grouping_status = 'complete' WHERE id = ${id}`;
   await publishArticle(id,{releasedAt:minuteAgo});
   for (const [kind,key] of [['daily','2099-10-04'],['weekly','2099-W40'],['monthly','2099-10']]) {
     const entry = {itemId:id,title:'公开缓存示例',summary:'公开缓存摘要'};

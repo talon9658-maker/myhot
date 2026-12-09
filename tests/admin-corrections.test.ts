@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { sql, closeDb } from "@aihot/backend/db";
 import { createSource, updateSource } from "@aihot/backend/admin/sources";
-import { overrideFields, rerun, setSeoIndexed, setVisibility } from "@aihot/backend/admin/content";
+import { contentChain, overrideFields, rerun, setSeoIndexed, setVisibility } from "@aihot/backend/admin/content";
 import { upsertMaterial } from "@aihot/backend/content/materials";
 import { publishArticle } from "@aihot/backend/publication/publish";
 import { getBoss, stopBoss } from "@aihot/backend/jobs/queue";
@@ -158,8 +158,25 @@ test("bad admin input is a client error and never starts processing", async () =
   assert.equal(state!.processing_state, "analyzed");
 });
 
+test("contentChain shows the recorded model scores and threshold for each judgement", async () => {
+  const id = await article();
+  await sql`INSERT INTO analyses (article_id, input_revision, origin, relevance, score, selected, output, created_at) VALUES
+    (${id}, 1, 'model', 'pass', 40, false, ${sql.json({ scores: [0, 81], scoreModel: "selection-model", threshold: 65 })}, now()),
+    (${id}, 1, 'model', 'pass', 0, false, '{}'::jsonb, now() - interval '1 minute'),
+    (${id}, 1, 'model', 'pass', NULL, false, ${sql.json({ scores: null, scoreModel: "selection-model", threshold: 60, scoreRefused: true })}, now() - interval '2 minutes'),
+    (${id}, 1, 'model', 'block', NULL, false, ${sql.json({ scores: null, scoreModel: null, threshold: null })}, now() - interval '3 minutes')`;
+
+  const chain = await contentChain(id);
+  assert.ok(chain);
+  assert.deepEqual(chain.analyses.map(({ score, scores, score_model, score_threshold, score_refused }) => ({ score, scores, score_model, score_threshold, score_refused })), [
+    { score: 40, scores: [0, 81], score_model: "selection-model", score_threshold: 65, score_refused: false },
+    { score: 0, scores: null, score_model: null, score_threshold: null, score_refused: false },
+    { score: null, scores: null, score_model: "selection-model", score_threshold: 60, score_refused: true },
+    { score: null, scores: null, score_model: null, score_threshold: null, score_refused: false },
+  ]);
+});
+
 test("contentChain sees provenance audits, isolates selected deliveries, tag override keeps entity:* and modelsOverview prices retired models by recorded service", async () => {
-  const { contentChain } = await import("@aihot/backend/admin/content");
   const { modelsOverview } = await import("@aihot/backend/admin/models");
   const { audit } = await import("@aihot/backend/audit");
   const id = await article();

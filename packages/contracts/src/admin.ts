@@ -201,6 +201,29 @@ export interface AdminContentSearch {
   rows: AdminContentRow[];
 }
 
+/** Every publication the readers could or could not see, with why. */
+export interface AdminPublications {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  counts: {
+    total: number;
+    visible: number;
+    selected: number;
+    unreleased: number;
+    ineligible: number;
+    belowFloor: number;
+    noScore: number;
+    browseFloor: number;
+  };
+  rows: Array<AdminContentRow & {
+    timeline_at: Timestamp;
+    eligible: boolean;
+    seat: boolean;
+    released: boolean;
+  }>;
+}
+
 /** The publications row of an item, as the publish step wrote it. */
 export interface AdminPublication {
   article_id: string;
@@ -252,6 +275,7 @@ export interface AdminContentChain {
   analyses: Array<{
     id: number; origin: string; model: string | null; prompt_version: string | null; input_revision: number; relevance: string | null; category: string | null;
     score: number | null; selected: boolean | null; title_zh: string | null; reason_zh: string | null; created_at: Timestamp;
+    scores: number[] | null; score_model: string | null; score_threshold: number | null; score_refused: boolean;
     receipts: Array<{ id: number; status: string; service: string; model: string | null; cost: number | null; at: Timestamp }>;
   }>;
   publication: AdminPublication | null;
@@ -343,6 +367,14 @@ export interface AdminRuns {
     next_fetch_at: Timestamp | null; interval_minutes: number; last_error: string | null;
   }>;
   receipts: { counts: Record<string, number>; issues: AdminReceiptIssue[] };
+  pipeline: {
+    newToday: number;
+    pendingAnalysis: number;
+    failedAnalysis: number;
+    selected: number;
+    published: number;
+    latestDiscovered: Timestamp | null;
+  };
   deliveries: AdminDeliveryIssue[];
   errors: Array<{ error: string; n: number; last: Timestamp; example: string }>;
   retrying: { count: number; next: Timestamp | null };

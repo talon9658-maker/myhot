@@ -12,7 +12,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { MCP_TOOL_NAMES } from "@aihot/contracts/mcp";
 import { config } from "@aihot/backend/config";
 import { closeDb, sql } from "@aihot/backend/db";
-import { overrideFields, setVisibility } from "@aihot/backend/admin/content";
+import { overrideFields, publicationsOverview, setVisibility } from "@aihot/backend/admin/content";
 import { updateSource } from "@aihot/backend/admin/sources";
 import { upsertMaterial } from "@aihot/backend/content/materials";
 import { stopBoss } from "@aihot/backend/jobs/queue";
@@ -66,6 +66,26 @@ async function storyFor(id: string, role: "report" | "mention" = "report"): Prom
 }
 
 const released = () => ({ releasedAt: new Date(Date.now() - 60_000) });
+
+test("admin publication totals respect release times and a page beyond the end returns the last page", async () => {
+  const before = await publicationsOverview(1, 1);
+  const live = await article();
+  const pending = await article();
+  await sql`UPDATE articles SET grouping_status = 'complete' WHERE id IN (${live}, ${pending})`;
+  for (const id of [live, pending]) await publishArticle(id, released());
+  await sql`UPDATE publications SET visible_after = '2100-01-01' WHERE article_id = ${pending}`;
+  const page = await publicationsOverview(100_000, 1);
+  assert.equal(page.counts.total, before.counts.total + 2);
+  assert.equal(page.counts.visible, before.counts.visible + 1);
+  assert.equal(page.counts.selected, before.counts.selected + 1);
+  assert.equal(page.counts.unreleased, before.counts.unreleased + 1);
+  assert.equal(page.page, page.pageCount);
+  assert.equal(page.rows.length, 1);
+  const first = await publicationsOverview(1, 200);
+  assert.equal(first.rows.find(row => row.id === pending)?.released, false);
+  assert.equal(first.rows.find(row => row.id === live)?.released, true);
+});
+
 async function get(url: string, headers: Record<string, string> = {}) {
   const res = await app.inject({ method: "GET", url, headers });
   return { status: res.statusCode, body: res.body, etag: res.headers.etag as string | undefined };

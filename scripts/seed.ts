@@ -1,11 +1,12 @@
-// Seeds a fresh site from the industry pack: the demo sources (industry/sources.json, only the ones not
-// there yet, so admin edits are never undone). Topics need no seeding: they are read from industry/topics.json.
+// Installs the site's starting budget and demo sources. Admin edits are kept.
+// Topics need no seeding: they are read from industry/topics.json.
 // Re-runnable:  node --env-file=.env scripts/seed.ts
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { REPO_ROOT } from "@aihot/backend/config";
 import { closeDb, sql } from "@aihot/backend/db";
 import { assertSupportedConfig } from "@aihot/backend/sources/config-keys";
+import { DEFAULT_LLM_BUDGET } from "@aihot/site/models";
 
 interface SeedSource {
   id: string;
@@ -23,6 +24,20 @@ interface SeedSource {
 }
 
 const { sources } = JSON.parse(readFileSync(path.join(REPO_ROOT, "industry/sources.json"), "utf8")) as { sources: SeedSource[] };
+const { perMinute, perHour, perDay } = DEFAULT_LLM_BUDGET;
+// Match the complete framework seed row so a budget already configured by an operator survives setup.
+const budget = await sql`
+  UPDATE budgets SET per_minute = ${perMinute}, per_hour = ${perHour}, per_day = ${perDay},
+      note = 'Ghot 默认模型请求预算', updated_at = now()
+  WHERE service = 'llm' AND (per_minute, per_hour, per_day) = (300, 6000, 40000)
+    AND note = '模型调用熔断（默认模型，所有步骤共用）'`;
+if (budget.count) console.log(`llm budget: ${perMinute}/min, ${perHour}/hour, ${perDay}/day`);
+
+await sql`
+  INSERT INTO budgets (service, per_minute, per_hour, per_day, note)
+  VALUES ('agnes-b', 3, 1200, 20000, 'Ghot Agnes B 模型请求预算')
+  ON CONFLICT (service) DO NOTHING`;
+
 let added = 0;
 for (const s of sources) {
   assertSupportedConfig(s.kind, s.config);

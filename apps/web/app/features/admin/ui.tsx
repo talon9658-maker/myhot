@@ -24,9 +24,9 @@ export function AdminPage({ title, subtitle, actions, children }: { title: React
 /** Inside a scrollable card, tables scroll within it under a sticky header. */
 const InScrollCard = createContext(false);
 
-export function Card({ title, right, children, className = "", pad = true, scrollable = false }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; pad?: boolean; scrollable?: boolean }) {
+export function Card({ title, right, children, className = "", pad = true, scrollable = false, fill = false }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; pad?: boolean; scrollable?: boolean; fill?: boolean }) {
   return (
-    <section className={`rounded-panel bg-surface ring-1 ring-line ${scrollable ? "flex max-h-120 min-h-0 min-w-0 flex-col" : ""} ${className}`}>
+    <section className={`rounded-panel bg-surface ring-1 ring-line ${scrollable ? "flex max-h-120 min-h-0 min-w-0 flex-col" : ""} ${fill ? "lg:h-[calc(100dvh-12rem)] lg:min-h-105 lg:max-h-none" : ""} ${className}`}>
       {(title || right) && (
         <div className={`flex items-center justify-between gap-3 border-b border-line px-4 py-3 ${scrollable ? "shrink-0" : ""}`}>
           <h2 className="text-ui-body-sm font-semibold text-ink">{title}</h2>
@@ -237,7 +237,21 @@ export function FilterChips({ param, options, resets = [] }: { param: string; op
   );
 }
 
-export function Pager({ page, hasMore }: { page: number; hasMore: boolean }) {
+/** The numbered buttons a long pager shows: 1 2 … around the current page … N-1 N. */
+const pageNumbers = (total: number, current: number): Array<number | "…"> => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const keep = [...new Set([1, 2, total - 1, total, current - 1, current, current + 1])].filter(p => p >= 1 && p <= total).sort((a, b) => a - b);
+  const out: Array<number | "…"> = [];
+  let previous = 0;
+  for (const p of keep) {
+    if (p > previous + 1) out.push("…");
+    out.push(p);
+    previous = p;
+  }
+  return out;
+};
+
+export function Pager({ page, hasMore, pages }: { page: number; hasMore: boolean; pages?: number }) {
   const [sp] = useSearchParams();
   const to = (p: number) => {
     const next = new URLSearchParams(sp);
@@ -245,12 +259,18 @@ export function Pager({ page, hasMore }: { page: number; hasMore: boolean }) {
     else next.delete("page");
     return `?${next}`;
   };
-  if (page <= 1 && !hasMore) return null;
+  if (page <= 1 && !hasMore && !(pages && pages > 1)) return null;
+  const numbers = pages && pages > 1 ? pageNumbers(pages, page) : [];
   return (
-    <div className="mt-4 flex items-center justify-center gap-2 text-ui-label">
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-ui-label">
       {page > 1 && <ButtonLink to={to(page - 1)} size="sm">上一页</ButtonLink>}
-      <span className="num px-2 text-ink-3">第 {page} 页</span>
-      {hasMore && <ButtonLink to={to(page + 1)} size="sm">下一页</ButtonLink>}
+      {numbers.map((n, i) => n === "…"
+        ? <span key={`e${i}`} className="px-1 text-ui-caption-md text-ink-4">…</span>
+        : n === page
+          ? <span key={n} aria-current="page" className="num inline-flex size-7 items-center justify-center rounded-control bg-ink text-ui-label text-bg">{n}</span>
+          : <ButtonLink key={n} to={to(n)} size="sm"><span className="num">{n}</span></ButtonLink>)}
+      {(hasMore || (pages && page < pages)) && <ButtonLink to={to(page + 1)} size="sm">下一页</ButtonLink>}
+      {!numbers.length && <span className="num px-2 text-ink-3">第 {page} 页</span>}
     </div>
   );
 }

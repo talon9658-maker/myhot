@@ -5,8 +5,18 @@
 import type { ModelPreset } from "@aihot/contracts/site-config";
 export type { ModelPreset } from "@aihot/contracts/site-config";
 
+/** Ghot 默认模型服务的请求预算，首次部署或从框架默认值升级时应用。 */
+export const DEFAULT_LLM_BUDGET = { perMinute: 8, perHour: 1000, perDay: 20000 } as const;
+
+const agnes = {
+  model: "agnes-3.0-flash", baseUrlEnv: "LLM_BASE_URL",
+  jsonMode: true, reasoningTokens: 10_000,
+} as const;
+
 /** 具名的模型示例（每个要配自己的密钥）。用不上可以删掉。 */
 export const PRESETS: Record<string, ModelPreset> = {
+  "agnes-a": { ...agnes, service: "llm", apiKeyEnv: "LLM_API_KEY" },
+  "agnes-b": { ...agnes, service: "agnes-b", apiKeyEnv: "AGNES_B_API_KEY" },
   // GLM 5.3 Flash always reasons; the lowest effort keeps short structured tasks fast.
   "glm-5.3-flash": {
     service: "zhipu", model: "glm-5.3-flash", baseUrlEnv: "ZHIPU_BASE_URL", apiKeyEnv: "ZHIPU_API_KEY",

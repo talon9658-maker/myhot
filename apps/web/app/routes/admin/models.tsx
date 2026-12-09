@@ -11,7 +11,7 @@ import { Link } from "../../lib/link";
 
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const days = new URL(request.url).searchParams.get("days") ?? "7";
+  const days = new URL(request.url).searchParams.get("days") ?? "1";
   return adminGet<AdminModels>(request, `/api/admin/models?days=${encodeURIComponent(days)}`);
 }
 
@@ -35,7 +35,7 @@ export default function ModelsAdmin({ loaderData: m }: Route.ComponentProps) {
     <AdminPage
       title="模型与评测"
       subtitle="每项能力当前用哪个模型、来自哪里（后台切换 > 环境变量 > 代码默认），以及近期的成功率、耗时与费用。切换只影响之后的新任务，已有结果不重算；换精选模型前先看 SelectBench 同批对比。"
-      actions={<FilterChips param="days" options={[{ value: "1", label: "24 小时" }, { value: "", label: "7 天" }, { value: "30", label: "30 天" }]} />}
+      actions={<FilterChips param="days" options={[{ value: "", label: "24 小时" }, { value: "7", label: "7 天" }, { value: "30", label: "30 天" }]} />}
     >
       <div className="grid grid-cols-1 gap-5">
         {m.capabilities.map((c) => {

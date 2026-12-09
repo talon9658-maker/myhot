@@ -1,370 +1,104 @@
 {
-  "$comment": "示范信源：首次启动时导入（scripts/seed.ts），已存在的不会被覆盖。之后在后台“信源”里新建、修改和暂停。字段说明见 docs/customize.md。",
+  "$comment": "Ghot 游戏行业示范信源。探测：node scripts/probe-sources.ts；列表解析验证：node scripts/verify-weblist.ts <信源 ID>。enabled 缺省为 true。需要付费服务或尚未验证的信源默认停用。",
   "sources": [
-    {
-      "id": "rss-openai-news",
-      "name": "OpenAI News",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://openai.com/news/rss.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": "openai",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-google-deepmind",
-      "name": "Google DeepMind",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://deepmind.google/blog/rss.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": "google",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-google-research",
-      "name": "Google Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://research.google/blog/rss/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": "google",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "研究"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-hugging-face",
-      "name": "Hugging Face Blog",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://huggingface.co/blog/feed.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": "hugging-face",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "开源"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-microsoft-research",
-      "name": "Microsoft Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.microsoft.com/en-us/research/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": "microsoft",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "研究"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-nvidia-blog",
-      "name": "NVIDIA Blog",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://blogs.nvidia.com/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": "nvidia",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-aws-ml",
-      "name": "AWS Machine Learning Blog",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://aws.amazon.com/blogs/machine-learning/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "教程"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-github-ai",
-      "name": "GitHub Blog · AI & ML",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://github.blog/ai-and-ml/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-mistral",
-      "name": "Mistral AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://mistral.ai/news/rss",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-bair",
-      "name": "Berkeley AI Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://bair.berkeley.edu/blog/feed.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T1",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "研究"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-the-verge-ai",
-      "name": "The Verge · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-techcrunch-ai",
-      "name": "TechCrunch · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://techcrunch.com/category/artificial-intelligence/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-ars-technica-ai",
-      "name": "Ars Technica · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://arstechnica.com/ai/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-mit-tech-review-ai",
-      "name": "MIT Technology Review · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "媒体"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-the-decoder",
-      "name": "The Decoder",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://the-decoder.com/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-simon-willison",
-      "name": "Simon Willison",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://simonwillison.net/atom/everything/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "个人"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-import-ai",
-      "name": "Import AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://importai.substack.com/feed",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "个人",
-        "周刊"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-latent-space",
-      "name": "Latent Space",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.latent.space/feed",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "个人"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    }
+    {"id": "web-list-nppa-approval", "name": "国家新闻出版署·游戏审批公示", "kind": "web_list", "config": {"url": "https://www.nppa.gov.cn/bsfw/jggs/yxspjg/", "itemSelector": "li:has(.ellipsis a)", "linkSelector": ".ellipsis a", "titleSelector": ".ellipsis a", "publishedAtSelector": "span", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 720, "tags": ["监管", "版号"]},
+    {"id": "web-list-cadpa", "name": "中国音数协", "kind": "web_list", "config": {"url": "http://www.cadpa.org.cn/", "itemSelector": "li:has(a[title][href*='/326'])", "linkSelector": "a[title]", "titleSelector": "a[title]", "allowUrlPrefixes": ["http://www.cadpa.org.cn/3265/", "http://www.cadpa.org.cn/3266/", "http://www.cadpa.org.cn/3267/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"], "enabled": false},
+    {"id": "web-list-cgigc", "name": "游戏工委·游戏产业网", "kind": "json_list", "config": {"url": "https://manage.cgigc.com.cn/api/NewsInfo/Search", "mode": "json_api", "method": "POST", "bodyJson": {"Page": 1, "PageSize": 20}, "itemsPath": "Data.Data", "titlePaths": ["Title"], "urlTemplate": "https://www.cgigc.com.cn/details.html?id={raw:ID}", "publishedAtPath": "CreateTime", "publishedAtUtcOffset": "+08:00", "externalIdPath": "ID", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管", "行业"], "enabled": false},
+    {"id": "web-list-gov-cac", "name": "国家网信办", "kind": "web_list", "config": {"url": "https://www.cac.gov.cn/", "itemSelector": "li:has(h5 a)", "linkSelector": "h5 a", "titleSelector": "h5 a", "allowUrlPrefixes": ["https://www.cac.gov.cn/20", "https://www.cac.gov.cn/gzzt/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 720, "tags": ["监管"]},
+    {"id": "web-list-gov-miit", "name": "工信部", "kind": "web_list", "config": {"url": "https://www.miit.gov.cn/", "itemSelector": "li:has(p a)", "linkSelector": "p a", "titleSelector": "p a", "publishedAtSelector": "span", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"]},
+    {"id": "web-list-gov-samr", "name": "市场监管总局", "kind": "web_list", "config": {"url": "https://www.samr.gov.cn/", "itemSelector": "li:has(a[href*='content_'])", "linkSelector": "a[href*='content_']", "titleSelector": "a[href*='content_']", "allowUrlPrefixes": ["https://www.gov.cn/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"], "enabled": false},
+    {"id": "web-list-gov-ncac", "name": "国家版权局", "kind": "web_list", "config": {"url": "https://www.ncac.gov.cn/", "itemSelector": "li:has(a[href*='t2026']), div:has(> .ellipsis > a)", "linkSelector": "a[href*='t2026']", "titleSelector": "a[href*='t2026']", "allowUrlPrefixes": ["https://www.ncac.gov.cn/xxfb/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"], "enabled": false},
+    {"id": "web-list-court", "name": "最高人民法院", "kind": "web_list", "config": {"url": "https://www.court.gov.cn/", "itemSelector": "li:has(a[href*='zixun/xiangqing'])", "linkSelector": "a[href*='zixun/xiangqing']", "titleSelector": "a[href*='zixun/xiangqing']", "allowUrlPrefixes": ["https://www.court.gov.cn/zixun/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"]},
+    {"id": "web-list-cca", "name": "中国消费者协会", "kind": "web_list", "config": {"url": "https://www.cca.org.cn/", "itemSelector": "dd:has(a.line_clamp_1)", "linkSelector": "a.line_clamp_1", "titleSelector": "a.line_clamp_1", "allowUrlPrefixes": ["https://cca.org.cn/single/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"], "enabled": false},
+    {"id": "web-list-caict", "name": "中国信通院", "kind": "web_list", "config": {"url": "http://www.caict.ac.cn/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管", "数据"], "enabled": false},
+    {"id": "web-list-china-caa", "name": "中国广告协会", "kind": "web_list", "config": {"url": "http://www.china-caa.org/", "itemSelector": ".txtcon > a[href*='newsdetail']", "linkSelector": "a[href*='newsdetail']", "titleSelector": ".info_til", "allowUrlPrefixes": ["http://www.china-caa.org/cnaa/newsdetail/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管", "买量"], "enabled": false},
+
+    {"id": "web-list-apple-dev-news", "name": "Apple Developer News", "kind": "web_list", "config": {"url": "https://developer.apple.com/news/", "itemSelector": "a.nr-tile[href^='/news/?id=']", "titleSelector": ".nr-tile-headline", "publishedAtSelector": "time", "publishedAtUtcOffset": "-08:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 240, "tags": ["平台规则", "出海"]},
+    {"id": "web-list-google-play-policy", "name": "Google Play 开发者政策", "kind": "web_list", "config": {"url": "https://play.google/developer-content-policy/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["平台规则", "出海"], "enabled": false},
+    {"id": "web-list-steamworks", "name": "Steamworks 开发者新闻", "kind": "rss", "config": {"feedUrl": "https://steamcommunity.com/groups/steamworks/rss/", "acceptLanguage": "en-US,en;q=0.9", "allowUrlPrefixes": ["https://steamcommunity.com/groups/steamworks/announcements/detail/"], "summaryIsBody": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "valve", "interval_minutes": 720, "tags": ["平台规则"]},
+    {"id": "web-list-epic-news", "name": "Epic Games Newsroom", "kind": "web_list", "config": {"url": "https://www.epicgames.com/site/en-US/news", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "epic", "interval_minutes": 240, "tags": ["官方"], "enabled": false},
+    {"id": "web-list-meta-quest-dev", "name": "Meta Quest 开发者博客", "kind": "web_list", "config": {"url": "https://developer.oculus.com/blog/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "meta", "interval_minutes": 480, "tags": ["VR/AR", "平台规则"], "enabled": false},
+    {"id": "web-list-eu-commission", "name": "欧盟委员会", "kind": "web_list", "config": {"url": "https://commission.europa.eu/news", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 720, "tags": ["监管", "出海"], "enabled": false},
+    {"id": "web-list-ftc", "name": "美国 FTC", "kind": "web_list", "config": {"url": "https://www.ftc.gov/news-events/news/press-releases", "itemSelector": "div.group:has(> h3.node-title > a[href^='/news-events/news/press-releases/'])", "linkSelector": "h3.node-title a", "publishedAtSelector": "time", "publishedAtUtcOffset": "+00:00", "allowUrlPrefixes": ["https://www.ftc.gov/news-events/news/press-releases/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 720, "tags": ["监管", "出海"]},
+    {"id": "web-list-esa", "name": "ESA 娱乐软件协会", "kind": "json_list", "config": {"url": "https://www.theesa.com/wp-json/wp/v2/posts?per_page=20&_fields=id,date_gmt,link,title,content", "titlePaths": ["title.rendered"], "urlTemplate": "{raw:link}", "externalIdPath": "id", "publishedAtPath": "date_gmt", "publishedAtUtcOffset": "+00:00", "summaryPaths": ["content.rendered"], "summaryIsBody": true, "allowUrlPrefixes": ["https://www.theesa.com/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 720, "tags": ["监管", "出海"]},
+    {"id": "web-list-pegi", "name": "PEGI", "kind": "rss", "config": {"feedUrl": "https://pegi.info/rss.xml", "allowUrlPrefixes": ["https://pegi.info/news/"], "sortByPublishedAt": true, "fetchPublicContent": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管", "出海"]},
+    {"id": "web-list-cero", "name": "CERO", "kind": "web_list", "config": {"url": "https://www.cero.gr.jp/publics/index/9/", "itemSelector": "li:has(a[href*='/publics/'])", "linkSelector": "a[href*='/publics/']", "titleSelector": "a[href*='/publics/']", "publishedAtUtcOffset": "+09:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管"], "enabled": false},
+    {"id": "web-list-grac", "name": "韩国游戏物管理委员会", "kind": "web_list", "config": {"url": "https://www.grac.or.kr/News/NewsList.aspx", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管", "出海"], "enabled": false},
+    {"id": "web-list-cma-uk", "name": "英国 CMA", "kind": "web_list", "config": {"url": "https://www.gov.uk/government/news?organisation%5B%5D=competition-and-markets-authority", "itemSelector": "li:has(a[href*='/government/news/'])", "linkSelector": "a[href*='/government/news/']", "titleSelector": ".gem-c-document-list__item-title a", "publishedAtSelector": "time", "publishedAtUtcOffset": "+00:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["监管", "出海"], "enabled": false},
+    {"id": "web-list-apple-privacy-manifest", "name": "Apple 隐私清单文档", "kind": "web_list", "config": {"url": "https://developer.apple.com/documentation/bundleresources/privacy_manifest_files", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["平台规则", "出海"], "enabled": false},
+    {"id": "web-list-google-play-support", "name": "Google Play 开发者支持", "kind": "web_list", "config": {"url": "https://support.google.com/googleplay/android-developer/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "interval_minutes": 1440, "tags": ["平台规则", "出海"], "enabled": false},
+    {"id": "web-list-appfigures", "name": "Appfigures Insights", "kind": "web_list", "config": {"url": "https://appfigures.com/resources/insights", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["数据", "出海"], "enabled": false},
+
+    {"id": "web-list-youxiputao", "name": "游戏葡萄", "kind": "web_list", "config": {"url": "https://youxiputao.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "深度"], "enabled": false},
+    {"id": "web-list-gamelook", "name": "GameLook", "kind": "web_list", "config": {"url": "http://www.gamelook.com.cn/", "itemSelector": "li:has(a[href*='/20'])", "linkSelector": "a[href*='/20'][title]", "titleSelector": "h3 a[href*='/20']", "allowUrlPrefixes": ["http://www.gamelook.com.cn/20"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"]},
+    {"id": "mp-jinghe", "name": "竞核（公众号）", "kind": "mp_account", "config": {"nickname": "竞核"}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体", "行业"], "enabled": false},
+    {"id": "web-list-tuoluo", "name": "陀螺科技", "kind": "web_list", "config": {"url": "https://www.youxituoluo.com/", "itemSelector": "div.item:has(a.title)", "linkSelector": "a.title", "titleSelector": "a.title", "allowUrlPrefixes": ["https://www.youxituoluo.com/5"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体", "出海"], "enabled": false},
+    {"id": "web-list-dataeye", "name": "DataEye 游戏观察", "kind": "web_list", "config": {"url": "https://www.dataeye.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体", "数据"], "enabled": false},
+    {"id": "web-list-shouyou", "name": "手游那点事", "kind": "web_list", "config": {"url": "https://www.sykong.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体", "出海"], "enabled": false},
+    {"id": "web-list-chaguan", "name": "游戏茶馆", "kind": "web_list", "config": {"url": "https://www.youxichaguan.com/", "itemSelector": "li:has(h3 a[href*='/archives/'])", "linkSelector": "h3 a[href*='/archives/']", "titleSelector": "h3 a[href*='/archives/']", "allowUrlPrefixes": ["https://youxichaguan.com/archives/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体"]},
+    {"id": "web-list-chuapp", "name": "触乐", "kind": "web_list", "config": {"url": "https://www.chuapp.com/", "itemSelector": "li:has(a[href*='/article/2'])", "linkSelector": "a[href*='/article/2']", "titleSelector": "h2", "allowUrlPrefixes": ["https://www.chuapp.com/article/"], "detail": {"publishedAtSelector": "span.friendly_time", "publishedAtAuthoritative": true, "maxFetches": 8}, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体", "深度"]},
+    {"id": "web-list-gamersky", "name": "游民星空", "kind": "web_list", "config": {"url": "https://www.gamersky.com/news/", "itemSelector": "li:has(.tit a.tt)", "linkSelector": ".tit a.tt", "titleSelector": ".tit a.tt", "publishedAtSelector": "div.time", "publishedAtUtcOffset": "+08:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体"]},
+    {"id": "web-list-yxrb", "name": "游戏日报", "kind": "web_list", "config": {"url": "https://news.yxrb.net/", "itemSelector": "article:has(a[href*='/20'])", "linkSelector": "a[href*='/20']", "titleSelector": "a[href*='/20']", "itemUrlPrefixRewrite": {"from": "http://news.yxrb.net/", "to": "https://news.yxrb.net/"}, "detail": {"publishedAtSelector": "p.publish-time", "publishedAtAuthoritative": true, "maxFetches": 8}, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体"]},
+    {"id": "web-list-gameres", "name": "GameRes 游资网", "kind": "web_list", "config": {"url": "https://www.gameres.com/", "itemSelector": "article", "linkSelector": "h3 a", "titleSelector": "h3 a", "publishedAtUtcOffset": "+08:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体", "深度"]},
+    {"id": "web-list-sfw", "name": "上方网", "kind": "web_list", "config": {"url": "http://www.sfw.cn/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体"], "enabled": false},
+    {"id": "mp-yxqx", "name": "游戏干线（公众号）", "kind": "mp_account", "config": {"nickname": "游戏干线"}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体"], "enabled": false},
+    {"id": "mp-xiniu", "name": "犀牛娱乐（公众号）", "kind": "mp_account", "config": {"nickname": "犀牛娱乐"}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体"], "enabled": false},
+    {"id": "mp-duojiao", "name": "剁椒Spicy（公众号）", "kind": "mp_account", "config": {"nickname": "剁椒Spicy"}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体"], "enabled": false},
+    {"id": "web-list-guduodata", "name": "骨朵网络影视", "kind": "web_list", "config": {"url": "http://www.guduodata.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体"], "enabled": false},
+    {"id": "web-list-sina-games", "name": "新浪游戏", "kind": "web_list", "config": {"url": "https://games.sina.com.cn/news/", "itemSelector": "li:has(a[href*='/t/n/'])", "linkSelector": "a[href*='/t/n/']", "titleSelector": "a[href*='/t/n/']", "publishedAtSelector": "em", "publishedAtUtcOffset": "+08:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"], "enabled": false},
+    {"id": "web-list-17173", "name": "17173 产业频道", "kind": "web_list", "config": {"url": "https://news.17173.com/", "itemSelector": "div.item-con", "linkSelector": ".tit a", "titleSelector": ".tit a", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体"]},
+
+    {"id": "web-list-gamesindustry", "name": "GamesIndustry.biz", "kind": "rss", "config": {"feedUrl": "https://www.gamesindustry.biz/feed", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体", "行业"]},
+    {"id": "web-list-gamedeveloper", "name": "Game Developer", "kind": "rss", "config": {"feedUrl": "https://www.gamedeveloper.com/rss.xml", "fetchPublicContent": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体", "技术"]},
+    {"id": "web-list-pocketgamer", "name": "PocketGamer.biz", "kind": "web_list", "config": {"url": "https://www.pocketgamer.biz/", "itemSelector": "a:has(.txt h1)", "titleSelector": ".txt h1", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体", "手游"]},
+    {"id": "web-list-polygon", "name": "Polygon", "kind": "web_list", "config": {"url": "https://www.polygon.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"], "enabled": false},
+    {"id": "web-list-ign", "name": "IGN", "kind": "web_list", "config": {"url": "https://www.ign.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体"], "enabled": false},
+    {"id": "web-list-kotaku", "name": "Kotaku", "kind": "rss", "config": {"feedUrl": "https://kotaku.com/feed", "denyCategories": ["Entertainment", "Anime", "Tips & Guides"], "fetchPublicContent": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"]},
+    {"id": "rss-eurogamer", "name": "Eurogamer", "kind": "rss", "config": {"feedUrl": "https://www.eurogamer.net/feed", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体"]},
+    {"id": "rss-pc-gamer", "name": "PC Gamer", "kind": "rss", "config": {"feedUrl": "https://www.pcgamer.com/rss/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体", "PC/单机"]},
+    {"id": "rss-gematsu", "name": "Gematsu", "kind": "rss", "config": {"feedUrl": "https://gematsu.com/feed", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体"]},
+    {"id": "web-list-4gamer", "name": "4Gamer", "kind": "rss", "config": {"feedUrl": "https://www.4gamer.net/rss/index.xml", "fetchPublicContent": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"]},
+    {"id": "web-list-invinglobal", "name": "Inven Global", "kind": "web_list", "config": {"url": "https://www.invenglobal.com/", "itemSelector": ".article-list .list a[href*='/articles/']:has(.common-cat-badge.cat-news):has(.item-title)", "titleSelector": ".item-title", "allowUrlPrefixes": ["https://www.invenglobal.com/articles/"], "ingestNoiseFilter": {"dropMarkersTitleOnly": ["player guide"]}, "detail": {"maxFetches": 8, "publishedAtSelector": "meta[property='article:published_time']"}, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "电竞"]},
+    {"id": "web-list-venturebeat", "name": "VentureBeat Games", "kind": "web_list", "config": {"url": "https://venturebeat.com/category/games/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "数据"], "enabled": false},
+    {"id": "web-list-pcgamesn", "name": "PCGamesN", "kind": "rss", "config": {"feedUrl": "https://www.pcgamesn.com/mainrss.xml", "fetchPublicContent": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "PC/单机"]},
+    {"id": "web-list-mcv", "name": "MCV/Develop", "kind": "web_list", "config": {"url": "https://www.mcvuk.com/", "itemSelector": "article:has(h2 a)", "linkSelector": "h2 a", "titleSelector": "h2 a", "publishedAtUtcOffset": "+00:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体", "行业"]},
+    {"id": "rss-rockpapershotgun", "name": "Rock Paper Shotgun", "kind": "rss", "config": {"feedUrl": "https://www.rockpapershotgun.com/feed", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 60, "tags": ["媒体", "PC/单机"]},
+    {"id": "web-list-destructoid", "name": "Destructoid", "kind": "web_list", "config": {"url": "https://www.destructoid.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"], "enabled": false},
+    {"id": "web-list-dualshockers", "name": "DualShockers", "kind": "rss", "config": {"feedUrl": "https://www.dualshockers.com/feed/", "allowCategories": ["News"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "主机"]},
+    {"id": "web-list-gamespot", "name": "GameSpot", "kind": "rss", "config": {"feedUrl": "https://www.gamespot.com/feeds/news/", "allowUrlPrefixes": ["https://www.gamespot.com/articles/"], "summaryIsBody": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"]},
+    {"id": "rss-uploadvr", "name": "UploadVR", "kind": "rss", "config": {"feedUrl": "https://uploadvr.com/feed/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 240, "tags": ["媒体", "VR/AR"]},
+    {"id": "web-list-cbr", "name": "CBR Gaming", "kind": "rss", "config": {"feedUrl": "https://www.cbr.com/feed/category/game-news/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体"]},
+
+    {"id": "web-list-sensortower", "name": "Sensor Tower Blog", "kind": "web_list", "config": {"url": "https://sensortower.com/blog", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 1440, "tags": ["数据", "出海"], "enabled": false},
+    {"id": "web-list-appmagic", "name": "AppMagic Blog", "kind": "web_list", "config": {"url": "https://appmagic.rocks/blog", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 1440, "tags": ["数据", "出海"], "enabled": false},
+    {"id": "web-list-newzoo", "name": "Newzoo Insights", "kind": "web_list", "config": {"url": "https://newzoo.com/resources", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 1440, "tags": ["数据"], "enabled": false},
+    {"id": "web-list-cngama", "name": "伽马数据", "kind": "web_list", "config": {"url": "https://www.cn-gama.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 1440, "tags": ["数据"], "enabled": false},
+    {"id": "web-list-iresearch", "name": "艾瑞咨询", "kind": "web_list", "config": {"url": "https://www.iresearch.com.cn/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["数据"], "enabled": false},
+    {"id": "web-list-diandian", "name": "点点数据", "kind": "web_list", "config": {"url": "https://www.diandian.com/news", "itemSelector": "a.item[href*='/news/']", "linkSelector": "a.item[href*='/news/']", "titleSelector": ".title", "detail": {"publishedAtSelector": ".date > span.text", "publishedAtAuthoritative": true, "maxFetches": 8}, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["数据"]},
+    {"id": "web-list-qimai", "name": "七麦数据", "kind": "web_list", "config": {"url": "https://www.qimai.cn/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["数据", "出海"], "enabled": false},
+    {"id": "rss-mit-tr", "name": "MIT Technology Review", "kind": "rss", "config": {"feedUrl": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体", "技术"]},
+    {"id": "rss-the-verge", "name": "The Verge", "kind": "rss", "config": {"feedUrl": "https://www.theverge.com/rss/index.xml", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "技术"]},
+    {"id": "rss-ars-gaming", "name": "Ars Technica", "kind": "rss", "config": {"feedUrl": "https://arstechnica.com/gaming/feed/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 120, "tags": ["媒体", "技术"]},
+    {"id": "rss-hn-frontpage", "name": "Hacker News（hnrss）", "kind": "rss", "config": {"feedUrl": "https://hnrss.org/frontpage", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "participation_mode": "editorial", "interval_minutes": 180, "tags": ["社区", "技术"]},
+    {"id": "web-list-github-trending", "name": "GitHub Trending", "kind": "web_list", "config": {"url": "https://github.com/trending", "itemSelector": "article.Box-row", "linkSelector": "h2 a", "titleSelector": "h2 a", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "participation_mode": "hot_signal", "interval_minutes": 720, "tags": ["技术", "开源"], "enabled": false},
+    {"id": "web-list-a16z", "name": "A16z Games", "kind": "web_list", "config": {"url": "https://a16z.com/games/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["媒体", "观点"], "enabled": false},
+    {"id": "web-list-naavik", "name": "Naavik", "kind": "rss", "config": {"feedUrl": "https://naavik.co/feed/", "denyCategories": ["Naavik Gaming Podcast"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["数据", "出海"]},
+    {"id": "web-list-gamediscover", "name": "GameDiscoverCo", "kind": "rss", "config": {"feedUrl": "https://newsletter.gamediscover.co/feed", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T2", "interval_minutes": 480, "tags": ["数据"]},
+
+    {"id": "web-list-tencent-media", "name": "腾讯新闻中心", "kind": "web_list", "config": {"url": "https://www.tencent.com/zh-cn/media.html", "itemSelector": "div:has(> .news-image)", "linkSelector": ".news-image a", "titleSelector": ".blog-title", "publishedAtSelector": ".tc-blogpost-date", "publishedAtUtcOffset": "+08:00", "allowUrlPrefixes": ["https://www.tencent.com/zh-cn/"], "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "tencent", "interval_minutes": 720, "tags": ["官方"]},
+    {"id": "web-list-netease-games", "name": "网易游戏", "kind": "web_list", "config": {"url": "https://www.neteasegames.com/news/game/", "itemSelector": "a.item[href*='/news/']", "titleSelector": ".title", "publishedAtSelector": ".time_yf", "allowUrlPrefixes": ["https://www.neteasegames.com/news/"], "sortByPublishedAt": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "netease", "interval_minutes": 240, "tags": ["官方"]},
+    {"id": "web-list-mihoyo-news", "name": "米哈游新闻", "kind": "json_list", "config": {"url": "https://api-takumi-static.mihoyo.com/content_v2_user/app/537c17c553834ed6/getContentList?iPageSize=20&iPage=1&sLangKey=zh-cn&iChanId=107", "itemsPath": "data.list", "titlePaths": ["sTitle"], "urlTemplate": "https://www.mihoyo.com/news/{iInfoId}", "externalIdPath": "iInfoId", "publishedAtPath": "dtStartTime", "publishedAtUtcOffset": "+08:00", "summaryPaths": ["sIntro"], "bodyHtmlPaths": ["sContent"], "sortByPublishedAt": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "mihoyo", "interval_minutes": 240, "tags": ["官方"]},
+    {"id": "web-list-lilith", "name": "莉莉丝游戏", "kind": "web_list", "config": {"url": "https://www.lilith.com/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "lilith", "interval_minutes": 720, "tags": ["官方", "出海"], "enabled": false},
+    {"id": "web-list-yostar", "name": "悠星网络", "kind": "json_list", "config": {"url": "https://www.yo-star.com/api/news/list?index=1&size=10&language=en", "itemsPath": "data.rows", "titlePaths": ["title"], "urlTemplate": "https://www.yo-star.com/en-us/news/{id}", "externalIdPath": "id", "publishedAtPath": "publishTime", "publishedAtUnit": "epoch_ms", "summaryPaths": ["summary"], "bodyHtmlPaths": ["content"], "sortByPublishedAt": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "yostar", "interval_minutes": 720, "tags": ["官方"]},
+    {"id": "web-list-nintendo-ir", "name": "任天堂 IR/新闻", "kind": "web_list", "config": {"url": "https://www.nintendo.co.jp/ir/en/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "nintendo", "interval_minutes": 720, "tags": ["官方"], "enabled": false},
+    {"id": "rss-sie-blog", "name": "SIE 官方博客", "kind": "rss", "config": {"feedUrl": "https://blog.playstation.com/feed/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "sony", "interval_minutes": 240, "tags": ["官方"]},
+    {"id": "rss-xbox-wire", "name": "Xbox Wire", "kind": "rss", "config": {"feedUrl": "https://news.xbox.com/en-us/rss", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "microsoft", "interval_minutes": 240, "tags": ["官方"]},
+    {"id": "web-list-ea-news", "name": "EA Newsroom", "kind": "web_list", "config": {"url": "https://www.ea.com/news", "itemSelector": "a[href^='/news/']:has([class*='LineClamp_container__'])", "titleSelector": "[class*='LineClamp_container__']", "publishedAtSelector": "span[class*='Typography_typography__']:not(:has([class*='LineClamp_container__']))", "publishedAtUtcOffset": "-07:00", "allowUrlPrefixes": ["https://www.ea.com/news/"], "sortByPublishedAt": true, "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "ea", "interval_minutes": 240, "tags": ["官方"]},
+    {"id": "web-list-ubisoft-news", "name": "育碧新闻", "kind": "web_list", "config": {"url": "https://news.ubisoft.com/en-us/archive", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "ubisoft", "interval_minutes": 480, "tags": ["官方"], "enabled": false},
+    {"id": "web-list-taketwo-ir", "name": "Take-Two IR", "kind": "web_list", "config": {"url": "https://www.take2games.com/ir/press-releases", "itemSelector": "div:has(> p.type-title)", "linkSelector": "a[href*='/ir/news/']", "titleSelector": "h3", "publishedAtSelector": "p.type-title", "publishedAtUtcOffset": "-05:00", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "take-two", "interval_minutes": 1440, "tags": ["官方"]},
+    {"id": "web-list-square-enix-news", "name": "Square Enix 新闻", "kind": "web_list", "config": {"url": "https://www.square-enix-games.com/en_US/news", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "square-enix", "interval_minutes": 480, "tags": ["官方"], "enabled": false},
+    {"id": "web-list-capcom-ir", "name": "卡普空 IR", "kind": "web_list", "config": {"url": "https://www.capcom.co.jp/ir/english/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "capcom", "interval_minutes": 1440, "tags": ["官方"], "enabled": false},
+    {"id": "web-list-bandai-namco", "name": "万代南梦宫", "kind": "web_list", "config": {"url": "https://www.bandainamco.co.jp/en/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "bandai-namco", "interval_minutes": 480, "tags": ["官方"], "enabled": false},
+    {"id": "web-list-nexon-ir", "name": "Nexon IR", "kind": "web_list", "config": {"url": "https://ir.nexon.co.jp/en/ir/news/", "_aihot": {"initialBackfillLimit": 8}}, "tier": "T1", "owner_entity_id": "nexon", "interval_minutes": 1440, "tags": ["官方"], "enabled": false}
   ]
 }

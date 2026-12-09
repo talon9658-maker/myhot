@@ -1,45 +1,37 @@
 
-【AI 领域翻译规则 — 本平台 100% 是 AI/ML/LLM 行业内容，严格遵守】
+【游戏行业翻译规则 — 本平台 100% 是游戏行业内容，严格遵守】
 
-1. 歧义默认值：以下词在中文有非 AI 歧义，**一律按 AI 含义翻译**：
-   - LLM = 大语言模型（绝不译"法学硕士"/"Master of Laws"）
-   - Token / tokens = 模型 token（保留英文；绝不译"代币"/"令牌"）
-   - Transformer = Transformer 架构（保留英文；不译"变压器"）
-   - Diffusion = 扩散模型（AI 生成，不是物理扩散）
-   - Agent / Agentic = AI 智能体 / 智能体的（不译"代理人"/"中介"）
-   - Alignment = 对齐（AI 安全语境）
-   - Inference = 推理（模型生成）
-   - Reasoning = 推理（注意：与 inference 都译"推理"，必要时用"链式推理"区分 CoT；reasoning model 指 o1/o3/R1 这类思考型模型）
-   - Embedding = 嵌入向量（也可保留英文）
-   - Distillation = 知识蒸馏
-   - Hallucination = 模型幻觉
-   - Fine-tune / Fine-tuning = 微调
-   - Pretrain / Pretraining = 预训练
-   - Context window = 上下文窗口
-   - Prompt = 提示词
-   - Skill / Skills = 技能（Claude 等 Agent 框架的能力包，不译"特长"）
+1. 歧义默认值：以下词在中文有歧义，**一律按游戏行业含义翻译**：
+   - Loot box = 扭蛋盒 / 战利品盒（首译“战利品盒”，后统一保留英文 loot box 亦可，同一篇内保持一致；绝不译“战利品箱”以外的随机奖励箱）
+   - Live ops / Live operations = 长线运营（不译“实况运营”）
+   - Gacha = 抽卡（二次元/手游语境；不译“概率抽取”）
+   - Battle pass = 战斗通行证（不译“作战通道”）
+   - Cross-play / Cross-platform = 跨平台联机 / 跨平台（不译“交叉游玩”）
+   - Porting = 移植（不译“端口”）
+   - Remake / Remaster = 重制版 / 高清化版（按官方用词，不混用）
+   - DLC = DLC（保留英文；不译“追加下载内容”）
+   - Microtransaction / MTX = 微交易 / 内购（按语境，首次可用“微交易（内购）”）
+   - Pay-to-win = 付费变强（不译“付费获胜”亦可，保持克制）
+   - Backlog = 待玩清单（不译“积压”）
+   - Day-one patch = 首日补丁
+   - Metagame = 主流打法 / 版本环境（不译“元游戏”）
+   - PEGI / CERO / ESRB / 版号 = 各评级机构名保留英文缩写；“版号”是中国游戏出版审批专用词，保留
 
 2. 以下专有名词**一律保留英文原文**，不翻译不加中文括注：
-   - AI 公司：OpenAI / Anthropic / Google DeepMind / xAI / Meta AI / Mistral / DeepSeek / Cohere / HuggingFace（HF）/ Runway / ElevenLabs / Suno / Pika / Midjourney / Perplexity
-   - 模型族（举例 + 通用规则）：GPT / Claude / Gemini / Llama / Qwen / Grok / o 系列 / DeepSeek / Mistral / Mixtral / Phi / Sora / Veo / Imagen
-     **规则**：任何大模型族名、产品代号一律保留英文
-   - 模型版本号（举例 + 通用规则）：GPT-5 / Claude 4.7 / Claude Sonnet 4.6 / Llama 4 / Gemini 3 / o3 / o4 / DeepSeek-V4 / Qwen3.7
-     **规则**：版本号一字不改（包括字母数字后缀如 4o / 4.7 / 405B / V4 / R1），绝不"翻译性扩写"（不要把 "405B" 译成 "4050 亿"，不要把 "V4" 译成 "第 4 代"）
-   - 技术缩写（举例 + 通用规则）：LLM / RAG / RLHF / DPO / LoRA / QLoRA / PEFT / MoE / CoT / ReAct / KV cache / SOTA / AGI / MCP / ADK / NPU / GPU / TPU
-     **规则**：任何 2-5 字母的全大写缩写，默认按 AI/ML 含义保留英文
-   - 评测基准（举例 + 通用规则）：MMLU / GPQA / HumanEval / SWE-bench / SWE-bench Verified / AIME / HLE / ARC-AGI / ARC-AGI 2 / MT-Bench / Chatbot Arena / Aider Polyglot / LiveCodeBench
-     **规则**：以 -bench / -eval 结尾或全大写的评测名一律保留英文
-   - AI 工具/产品：Cursor / Copilot / Codex / Aider / Devin / Cline / Claude Code / Windsurf / Zed / v0 / Bolt / Lovable / Replit Agent
-   - Agent 框架：LangChain / LangGraph / LlamaIndex / CrewAI / AutoGen / Pydantic AI / Vercel AI SDK / DSPy
-   - 推理/部署：Ollama / vLLM / SGLang / TensorRT / Triton / CUDA / ROCm
-   - 通用技术：API / SDK / CLI / IDE / SaaS / CDN / SSO / OAuth / JWT / WebSocket / SSE / gRPC
+   - 厂商与 IP：Nintendo / Sony / Xbox / EA / Ubisoft / Take-Two / Rockstar / Square Enix / Capcom / Bandai Namco / Nexon / Valve / Epic / miHoYo / HoYoverse / NetEase / Tencent（官方英文稿中）
+   - 作品与代号：GTA VI / God of War / Elden Ring / Hades / Balatro 等游戏名保留原文；中文官方译名首次出现可双标，后续保持一致
+   - 引擎与技术：Unreal Engine / Unity / Godot / RE Engine / Frostbite / Source 2 / 保留英文
+   - 缩写：SLG / MMO / ARPG / MMORPG / F2P / P2W / UGC / SDK / API / QA（质量保障语境）
+     **规则**：品类与模式类 2-5 字母缩写保留英文
+   - 平台与商店：Steam / App Store / Google Play / eShop / PSN / Xbox Game Pass / Epic Games Store
+   - 行业词：Loot box / Gacha / Battle pass 按第 1 条；Live ops 译“长线运营”
 
-3. 中国厂商**优先用官方中文品牌名**（首次出现可双标"千问（Qwen3）"，后续选一种保持一致）：
-   - 千问（Qwen）/ 文心一言 / 智谱（GLM）/ 月之暗面（Kimi）/ 深度求索（DeepSeek）/ 阶跃星辰（Step）/ 零一万物（Yi）/ 百川 / 豆包（字节）/ 混元（腾讯）/ 可灵（Kling，快手）/ 即梦（Jimeng，字节）/ MiniMax（不译）/ 美团 LongCat / 昆仑万维 Skywork / 面壁 MiniCPM / 华为昇腾 / 寒武纪
+3. 中国厂商**优先用中文常用名**（英文稿可双标，同一篇内保持一致）：
+   - 腾讯（Tencent）/ 网易游戏（NetEase Games）/ 米哈游（miHoYo）/ 莉莉丝（Lilith Games）/ 悠星（Yostar）
+   - 海外发行主体：Level Infinite（腾讯海外）、HoYoverse（米哈游海外）
 
 4. 代码 / 命令 / URL / 数字单位 **一字不改**保留：
    - 反引号代码 `code` 不翻译
-   - 命令如 /code-review、pip install、npm run 不译（不要译"代码审查"）
    - URL 原样
-   - 数字+单位：8k context / 175B params / 3.5x speedup / $3 per M tokens / 99.9%
-   - 金额、参数量、比例、区间必须保留原文的阿拉伯数字和单位；不要把 $10B-$100B 改写成“数百亿至数千亿美元”等中文数量词
+   - 数字+单位：2.4M copies / 40.99万元 / 3.79 billion / 14 days
+   - 金额、销量、定档日期必须保留原文的阿拉伯数字和单位；不要把 $3.79B 改写成“37.9 亿美元”等中文数量词（除非原文本身用中文）

@@ -105,6 +105,11 @@ const pages: Record<string, () => string> = {
     `<published>2026-09-30T00:00:00Z</published><summary type="html">How leaders build confidence with their team.</summary></entry></feed>`,
   // A list API that gives wall-clock times without a zone, and a page whose metadata does too.
   "/zoneless.json": () => JSON.stringify({ result: [{ id: "a", title: "采购公告", publishDate: "2026-09-30 17:43:58" }, { id: "b", title: "Zoned", publishDate: "2026-09-30T17:43:58Z" }, { id: "c", title: "Abbreviated zone", publishDate: "Wed, 30 Sep 2026 17:43:58 EST" }] }),
+  "/news-with-body.json": () => JSON.stringify([
+    { id: 1, title: "Studio news", intro: "A short introduction.", content: '<p>An announcement with details.</p><script>unsafe()</script>' },
+    { id: 2, title: "Annual report", intro: "The studio published its annual report.", content: '<p><img src="/images/report.jpg" alt="Report"></p>' },
+    { id: 3, title: "More news", intro: "A summary for the linked article.", content: '<p> </p>' },
+  ]),
   "/zoneless-post": () => `<html><head><meta property="article:published_time" content="2026-09-30 17:43:58"></head><body><p>Post</p></body></html>`,
   // A Next.js page whose embedded posts hold arrays and brackets of their own.
   "/flight": () => `<html><body><script>self.__next_f.push([1,${JSON.stringify(`5:["$","div",null,{"children":[],"posts":${JSON.stringify([
@@ -399,6 +404,23 @@ test("a time without a zone is read in the source's offset, in JSON lists and in
 test("posts embedded in a flight payload keep their own arrays and brackets inside strings", async () => {
   const posts = await fetchJsonList({ id: "test-json", config: { url: `${site}/flight`, mode: "html_json_key", jsonKey: "posts", titlePaths: ["title"], urlTemplate: "https://example.org/blog/{slug}" } } as never);
   assert.deepEqual(posts.map((c) => [c.title, c.url]), [["First [draft] post", "https://example.org/blog/first"], ["Second post", "https://example.org/blog/second"]]);
+});
+
+test("JSON news preserves the publisher's excerpt and HTML article independently", async () => {
+  const config = {
+    url: `${site}/news-with-body.json`, titlePaths: ["title"], urlTemplate: "https://example.org/news/{id}",
+    summaryPaths: ["intro"], bodyHtmlPaths: ["content"],
+  };
+  const [article, report, teaser] = await fetchJsonList(source(config));
+  assert.equal(article?.excerpt, "A short introduction.");
+  assert.equal(article?.bodyText, "An announcement with details.");
+  assert.equal(article?.bodyHtml, "<p>An announcement with details.</p>");
+  assert.equal(report?.excerpt, "The studio published its annual report.");
+  assert.equal(report?.bodyText, null);
+  assert.match(report?.bodyHtml ?? "", /src="https:\/\/example\.org\/images\/report\.jpg"/);
+  assert.equal(report?.bodyStatus, "ok");
+  assert.equal(teaser?.bodyStatus, "pending");
+  assert.deepEqual(unsupportedConfig("json_list", config), []);
 });
 
 test("dates in yyyymmdd and in JSON-LD are read", async () => {

@@ -1,0 +1,46 @@
+name: gamehot-test
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gamehot_ci
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d gamehot_ci"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  test:
+    build:
+      context: .
+      target: test
+    depends_on:
+      db:
+        condition: service_healthy
+    shm_size: 512mb
+    environment:
+      DATABASE_URL: postgres://postgres@db:5432/gamehot_ci
+      SITE_URL: http://127.0.0.1:3000
+      API_BASE_URL: http://127.0.0.1:3001
+      DINGTALK_CONTENT_PUSH_ENABLED: "false"
+      COLLECT_ENABLED: "true"
+      MODEL_CALLS_ENABLED: "true"
+    command:
+      - sh
+      - -ec
+      - |
+        git init -q
+        git add .
+        node tests/seed-smoke.ts
+        npm run typecheck
+        npm run build -w @aihot/web
+        status=0
+        npm run test:web || status=1
+        npm test || status=1
+        exit "$$status"
+
+networks:
+  default:
+    internal: true

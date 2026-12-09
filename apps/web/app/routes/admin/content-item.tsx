@@ -150,10 +150,19 @@ export default function ContentItem({ loaderData }: Route.ComponentProps) {
                       <div className="flex flex-wrap items-center gap-1.5 text-ui-caption">
                         <Badge tone={an.relevance === "pass" ? "ok" : "muted"}>{an.relevance}</Badge>
                         {an.selected && <Badge tone="accent">入选</Badge>}
-                        <Badge tone="info">分数 {an.score}</Badge>
+                        {an.score != null ? <Badge tone="info">综合分 {an.score}</Badge> : <Badge>{an.score_refused ? "模型拒绝评分" : "未评分"}</Badge>}
                         {an.category && <Badge>{CATEGORY_LABELS[an.category as keyof typeof CATEGORY_LABELS] ?? an.category}</Badge>}
                         <span className="text-ink-4">{an.model} · {an.prompt_version} · 输入 v{an.input_revision} · {an.origin} · {bj(an.created_at)}</span>
                       </div>
+                      {Boolean(an.scores?.length || an.score_threshold != null || an.score_model) && (
+                        <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-ui-caption-lg text-ink-3">
+                          {an.scores?.map((score, i) => (
+                            <span key={i}>第 {i + 1} 次评分 <strong className="num font-semibold text-ink">{score}</strong></span>
+                          ))}
+                          {an.score_threshold != null && <span>精选门槛 <strong className="num font-semibold text-ink">{an.score_threshold}</strong></span>}
+                          {an.score_model && <span className="break-all">评分模型 {an.score_model}</span>}
+                        </div>
+                      )}
                       {an.title_zh && <div className="mt-2 font-medium text-ink">{an.title_zh}</div>}
                       {an.reason_zh && <div className="mt-1 text-ui-caption-lg leading-relaxed text-ink-3">{an.reason_zh}</div>}
                       {an.receipts.length > 0 && (

@@ -12,10 +12,10 @@ node scripts/init-env.ts --llm-key <你的模型 API Key>
 
 `init-env.ts` 会生成 `.env`，填好随机密钥和管理员密码，并把密码打印一次。机器上没有 Node 的话，把 `.env.example` 复制成 `.env`，自己填 `ADMIN_PASSWORD`（至少 12 位）、`SESSION_SECRET`、`IMG_PROXY_SIGN_SECRET`、`POSTGRES_PASSWORD`（各用 `openssl rand -hex 32` 生成）和 `LLM_API_KEY`。
 
-启动前检查 `.env` 的 `SITE_URL`：本机试用保留 `http://localhost:3000`；部署到服务器时改成读者实际访问的地址。例如通过服务器 IP 访问时（把示例 IP 换成自己的）：
+启动前检查 `.env` 的 `SITE_URL`。本机试用用 `http://localhost:3001`，部署到服务器时改成读者实际访问的地址。例如通过服务器 IP 访问时（把示例 IP 换成自己的）：
 
 ```dotenv
-SITE_URL=http://192.0.2.10:3000
+SITE_URL=http://192.0.2.10:3001
 ```
 
 RSS、分享链接、站点地图和 Agent Markdown 中的绝对链接都使用这个值，不会随浏览器访问的地址自动改变。使用域名和 HTTPS 时按下方「配域名和 HTTPS」设置。
@@ -26,9 +26,19 @@ RSS、分享链接、站点地图和 Agent Markdown 中的绝对链接都使用�
 docker compose up -d --build
 ```
 
-启动后打开 `http://服务器地址:3000`，后台在 `/admin`，用管理员密码登录。第一次启动会导入示范信源，一两分钟后开始出现内容；第一次导入的一百多条资料大约半小时处理完（每条都要预筛、评分、结构化、写标题摘要，再归组）。
+启动后打开 `http://服务器地址:3001`，后台在 `/admin`，用管理员密码登录。第一次启动会导入示范信源。首批资料的处理时间取决于信源数量和模型请求预算。
 
 `docker compose` 会起五个容器：`db`（PostgreSQL 17）、`setup`（每次启动先跑数据库迁移和种子数据，然后退出）、`api`、`worker`（抓取、模型处理、定时任务）、`web`（网页）。`web` 只接收网站地址、API 地址等网页配置，通过 HTTP 读取 API；数据库、模型和管理员密钥，以及数据卷，只交给后端容器。
+
+需要用 Navicat 等客户端时，可连 Docker 宿主机的 `127.0.0.1:5433`。`setup` 通过 [site/models.ts](../site/models.ts) 配置默认模型的请求预算，每分钟 8 次、每小时 1,000 次、每天 20,000 次。后台“设置”可查看和调整。这是请求频率上限。
+
+### 用 Docker 一次运行测试
+
+```bash
+docker compose -f docker-compose-test.yml up --build --abort-on-container-exit --exit-code-from test
+```
+
+测试项目使用独立且不发布端口的 PostgreSQL，验证空库迁移、信源导入和模型预算，再检查类型、构建前端并运行 Web 和后端测试。首次构建会下载含 Chromium 和 WebKit 的镜像。测试完可用 `docker compose -f docker-compose-test.yml down --volumes` 清理容器和测试数据。多人并行测试时，在启动和清理命令中都加上各自的 `-p <项目名>`，每个人会有自己的容器和数据库。
 
 ### 在中国大陆的服务器上
 
@@ -44,7 +54,7 @@ docker compose up -d --build
 ```bash
 SITE_URL=https://example.com
 SITE_DOMAIN=example.com
-PORT=127.0.0.1:3000        # 3000 端口只给本机的 Caddy 用，不直接对外
+PORT=127.0.0.1:3001        # 宿主机端口仅接受本机连接
 TRUST_PROXY=true           # 访客地址从 Caddy 转来的请求头里读
 ```
 
@@ -54,13 +64,17 @@ TRUST_PROXY=true           # 访客地址从 Caddy 转来的请求头里读
 docker compose --profile https up -d --build
 ```
 
-已经有 Nginx 的话，不用 Caddy，把站点反向代理到 `http://127.0.0.1:3000`，带上 `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` 和 `proxy_set_header X-Forwarded-Proto $scheme;`（后台登录按它判断访问是不是 HTTPS，少了它登录 cookie 会丢掉 Secure），并在 `.env` 里设 `TRUST_PROXY=true`。`SITE_URL` 一定要写成读者实际访问的地址：生成的链接、RSS、分享图和 MCP 都用它。
+已经有 Nginx 的话，把站点反向代理到 `http://127.0.0.1:3001`，带上 `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` 和 `proxy_set_header X-Forwarded-Proto $scheme;`（后台登录按它判断访问是不是 HTTPS，少了它登录 cookie 会丢掉 Secure），并在 `.env` 里设 `TRUST_PROXY=true`。`SITE_URL` 要写成读者实际访问的地址，生成的链接、RSS、分享图和 MCP 都用它。
 
 MCP 默认接受 `SITE_URL` 的主机以及 `localhost`、`127.0.0.1`、`[::1]`。额外主机用 `MCP_ALLOWED_HOSTS` 配置，以逗号分隔，例如 `extra.example:8443,[2001:db8::1]`。主机名不区分大小写，IPv6 必须加方括号；可带 0–65535 的十进制端口，匹配时忽略端口。包含路径、用户信息或非法端口的配置不会生效。`127.1` 等别名需要明确列入；此配置只影响 Host 校验，不扩大浏览器 Origin 许可。
 
 前面有 Nginx、CDN 这类缓存时，要遵循应用返回的缓存期限（`Cache-Control`）：公开网页、导航数据、API、RSS、条目 Markdown、报告分享图、站点地图，以及接入说明 `/api/v1/agent` 和 `/openapi-v1.json`（五分钟到期后也要重新验证），都不要另加更长的缓存期，不要在到期后离线返回旧内容，也不要在转发旧响应时重新起算它的寿命；不要让代理和 CDN 叠加缓存动态内容。框架不代管自建站的 CDN，也不替它清缓存。
 
 ### 更新
+
+**Ghot 部署更新**。把 `.env` 的 `SITE_URL` 改成实际访问地址。本机默认使用 3001，旧 `PORT` 显式指向 3000 时也要更新，走本机反代可用 `PORT=127.0.0.1:3001`。`setup` 会把框架原始默认预算更新为 Ghot 的模型预算，后台设置过的预算保留。信源种子只补新 ID。已有部署按后台 ID 打开「信源」编辑页面，参考新配置切换采集方式并预览，确认原文地址和日期后保存并启用。可以在 `publishedAfter` 设置启用批次的起点，避免活跃信源导入过多历史条目。优先保留部署现有的分类、许可和日期约束。 [采集验证与批次](gamehot-sources.md) · [初始化配置](../industry/sources.json)
+
+已有部署若将 Hacker News 的参与方式设为「氛围」，在后台打开 `rss-hn-frontpage`，把参与方式改为「精选」。新采入的文章进入编辑预筛，符合规则的进入评分。已有文章需要评分时，可以在诊断页按条重跑模型判断。 [信源参与方式](sources.md#分级参与方式与全文)
 
 **2026 年 10 月 31 日的引擎同步**有三个数据库迁移（`0090`–`0092`），照下面的命令更新时 setup 会跑它们：信源多一列可选的类别 `selection_class`，反馈多了 `kind`（类型）和 `idea`（归入的建议）两列，都可以为空，旧数据不用改。没有必填的新环境变量。要注意的变化：
 
